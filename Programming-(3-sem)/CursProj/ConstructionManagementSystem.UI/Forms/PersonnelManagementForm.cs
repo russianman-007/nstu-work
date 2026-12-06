@@ -500,8 +500,8 @@ namespace ConstructionManagementSystem.Forms
             {
                 txtFullName.Text = editingWorker.FullName;
                 cmbPosition.SelectedItem = GetWorkerSpecialtyInRussian(editingWorker.Specialty);
-                txtPhone.Text = "";
-                txtEmail.Text = "";
+                txtPhone.Text = editingWorker.Phone;
+                txtEmail.Text = editingWorker.Email;
                 txtExperience.Text = editingWorker.HireDate.HasValue ? $"{(DateTime.Now.Year - editingWorker.HireDate.Value.Year)}" : "";
             }
         }
@@ -599,6 +599,8 @@ namespace ConstructionManagementSystem.Forms
                     {
                         FullName = txtFullName.Text.Trim(),
                         Specialty = specialty.Value,
+                        Phone = txtPhone.Text.Trim(),
+                        Email = string.IsNullOrWhiteSpace(txtEmail.Text) ? null : txtEmail.Text.Trim(),
                         SiteId = siteId,
                         HireDate = int.TryParse(txtExperience.Text, out int exp) ? DateTime.Now.AddYears(-exp) : (DateTime?)null
                     });
@@ -607,6 +609,8 @@ namespace ConstructionManagementSystem.Forms
                 {
                     editingWorker.FullName = txtFullName.Text.Trim();
                     editingWorker.Specialty = specialty.Value;
+                    editingWorker.Phone = txtPhone.Text.Trim();
+                    editingWorker.Email = string.IsNullOrWhiteSpace(txtEmail.Text) ? null : txtEmail.Text.Trim();
                     editingWorker.SiteId = siteId;
                     editingWorker.HireDate = int.TryParse(txtExperience.Text, out int exp) ? DateTime.Now.AddYears(-exp) : (DateTime?)null;
                     repository.UpdateWorker(editingWorker);

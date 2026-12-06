@@ -724,14 +724,17 @@ namespace ConstructionManagementSystem.Forms
         private void BtnSave_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtFullName.Text)) { MessageBox.Show("Введите ФИО рабочего!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+
+            var specialty = GetSpecialtyFromRussian(cmbSpecialty.SelectedItem?.ToString());
+
             if (editingWorker == null)
             {
-                repository.AddWorker(new Worker { FullName = txtFullName.Text.Trim(), Specialty = (WorkerSpecialty)cmbSpecialty.SelectedItem, QualificationLevel = txtQualification.Text.Trim(), HireDate = dtpHireDate.Value, HasSafetyCertification = chkSafetyCert.Checked, BrigadeId = 0 });
+                repository.AddWorker(new Worker { FullName = txtFullName.Text.Trim(), Specialty = specialty, QualificationLevel = txtQualification.Text.Trim(), HireDate = dtpHireDate.Value, HasSafetyCertification = chkSafetyCert.Checked, BrigadeId = 0 });
             }
             else
             {
                 editingWorker.FullName = txtFullName.Text.Trim();
-                editingWorker.Specialty = (WorkerSpecialty)cmbSpecialty.SelectedItem;
+                editingWorker.Specialty = specialty;
                 editingWorker.QualificationLevel = txtQualification.Text.Trim();
                 editingWorker.HireDate = dtpHireDate.Value;
                 editingWorker.HasSafetyCertification = chkSafetyCert.Checked;
@@ -753,6 +756,21 @@ namespace ConstructionManagementSystem.Forms
                 case WorkerSpecialty.Driver: return "Водитель";
                 case WorkerSpecialty.Mechanic: return "Механик";
                 default: return "Неизвестная специальность";
+            }
+        }
+
+        private WorkerSpecialty GetSpecialtyFromRussian(string russianName)
+        {
+            switch (russianName)
+            {
+                case "Каменщик": return WorkerSpecialty.Mason;
+                case "Бетонщик": return WorkerSpecialty.ConcreteWorker;
+                case "Отделочник": return WorkerSpecialty.Finisher;
+                case "Сварщик": return WorkerSpecialty.Welder;
+                case "Электрик": return WorkerSpecialty.Electrician;
+                case "Водитель": return WorkerSpecialty.Driver;
+                case "Механик": return WorkerSpecialty.Mechanic;
+                default: return WorkerSpecialty.Mason;
             }
         }
     }

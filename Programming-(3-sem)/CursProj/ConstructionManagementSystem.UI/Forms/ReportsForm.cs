@@ -188,6 +188,7 @@ namespace ConstructionManagementSystem.Forms
             {
                 case "completed": return "Завершен";
                 case "in progress": return "В работе";
+                case "inprogress": return "В процессе";
                 case "planned": return "Запланирован";
                 case "delayed": return "Задержан";
                 case "available": return "Свободна";
@@ -333,11 +334,11 @@ namespace ConstructionManagementSystem.Forms
             var equipment = repository.GetEquipment().Select(e => new
             {
                 Name = e.Name,
-                Type = GetEquipmentTypeInRussian(e.Type),  // ✅ РУССКИЙ перевод
+                Type = GetEquipmentTypeInRussian(e.Type),
                 InventoryNumber = e.InventoryNumber,
                 Department = repository.GetDepartment(e.DepartmentId)?.Name ?? "Неизвестно",
                 Object = e.CurrentObjectId != 0 ? repository.GetObject(e.CurrentObjectId)?.Name ?? "Не назначен" : "Не назначен",
-                Status = GetWorkStatusInRussian(e.Status),  // ✅ РУССКИЙ перевод статуса
+                Status = GetWorkStatusInRussian(CalculateEquipmentStatus(e)),
                 AssignedDate = e.AssignedDate?.ToString("dd.MM.yyyy") ?? "-"
             }).ToList();
 
@@ -369,18 +370,34 @@ namespace ConstructionManagementSystem.Forms
             AddRowNumbers(reportGrid);
         }
 
+        private string CalculateEquipmentStatus(Equipment e)
+        {
+            if (e.IsBroken) return "maintenance";
+            if (e.CurrentObjectId != 0 &&
+                e.AssignedDate.HasValue && DateTime.Now >= e.AssignedDate.Value.Date)
+                return "inprogress";
+            return "available";
+        }
+
         private void GenerateFinancialReport()
         {
             var ruCulture = new CultureInfo("ru-RU");
+            var estimates = repository.GetEstimates();
             var objects = repository.GetObjects().Select(o => new
             {
                 Object = o.Name,
-                Type = GetObjectTypeInRussian(o.Type),  // ✅ РУССКИЙ перевод
+                Type = GetObjectTypeInRussian(o.Type),
                 Customer = repository.GetCustomer(o.CustomerId)?.Name ?? "Неизвестно",
                 Budget = o.Budget.ToString("C", ruCulture),
-                ActualCost = o.ActualCost.ToString("C", ruCulture),
-                Overrun = o.ActualCost > o.Budget ? (o.ActualCost - o.Budget).ToString("C", ruCulture) : "-",
-                 // ✅ РУССКИЙ перевод статуса
+                ActualCost = estimates
+                    .Where(e => e.ObjectId == o.Id)
+                    .Sum(e => e.ActualCost)
+                    .ToString("C", ruCulture),
+                Overrun = estimates
+                    .Where(e => e.ObjectId == o.Id)
+                    .Sum(e => e.ActualCost) > o.Budget
+                    ? (estimates.Where(e => e.ObjectId == o.Id).Sum(e => e.ActualCost) - o.Budget).ToString("C", ruCulture)
+                    : "-"
             }).ToList();
 
             reportGrid.Columns.Clear();
@@ -405,7 +422,6 @@ namespace ConstructionManagementSystem.Forms
             reportGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Бюджет", DataPropertyName = "Budget", FillWeight = 1 });
             reportGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Факт. затраты", DataPropertyName = "ActualCost", FillWeight = 1 });
             reportGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Перерасход", DataPropertyName = "Overrun", FillWeight = 1 });
-            reportGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Статус", DataPropertyName = "Status", FillWeight = 1 });
 
             reportGrid.DataSource = objects;
             AddRowNumbers(reportGrid);
@@ -424,7 +440,8 @@ namespace ConstructionManagementSystem.Forms
                     WorkType = GetWorkTypeInRussian(s.WorkType),  // ✅ РУССКИЙ перевод
                     Brigade = repository.GetBrigade(s.BrigadeId)?.Name ?? "Неизвестно",
                     StartDate = s.PlannedStartDate.ToString("dd.MM.yyyy"),
-                    EndDate = s.PlannedEndDate.ToString("dd.MM.yyyy")
+                    EndDate = s.PlannedEndDate.ToString("dd.MM.yyyy"),
+                    Status = GetWorkStatusInRussian(s.Status.ToString())
                 }).ToList();
 
             reportGrid.Columns.Clear();

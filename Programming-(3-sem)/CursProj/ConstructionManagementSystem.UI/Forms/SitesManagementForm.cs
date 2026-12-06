@@ -639,7 +639,7 @@ namespace ConstructionManagementSystem.Forms
             var objects = repository.GetObjectsBySite(siteId).Select(o => new
             {
                 o.Name,
-                Type = o.Type.ToString(),
+                Type = GetObjectTypeInRussian(o.Type),
                 Customer = repository.GetCustomer(o.CustomerId)?.Name ?? "Неизвестно",
                 StartDate = o.StartDate.ToString("dd.MM.yyyy"),
                 EndDate = o.PlannedEndDate.ToString("dd.MM.yyyy"),
@@ -648,7 +648,18 @@ namespace ConstructionManagementSystem.Forms
 
             objectsGrid.DataSource = objects;
         }
-
+        private string GetObjectTypeInRussian(ObjectType type)
+        {
+            switch (type)
+            {
+                case ObjectType.ResidentialBuilding: return "Жилой дом";
+                case ObjectType.Hospital: return "Больница";
+                case ObjectType.School: return "Школа";
+                case ObjectType.Bridge: return "Мост";
+                case ObjectType.Road: return "Дорога";
+                default: return type.ToString();
+            }
+        }
         private void AddRowNumbers(DataGridView grid, string columnName = "RowNumber")
         {
             if (!grid.Columns.Contains(columnName))

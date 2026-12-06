@@ -389,7 +389,7 @@ namespace ConstructionManagementSystem.Forms
             string objectName = objectsGrid.CurrentRow?.Cells["Name"].Value?.ToString() ?? "объект";
 
             var result = MessageBox.Show(
-                $"Удалить объект \"{objectName}\" и все связанные с ним данные (графики, сметы, отчеты)?",
+                $"Удалить объект \"{objectName}\" и все связанные с ним данные?",
                 "Подтверждение удаления",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning);
