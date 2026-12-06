@@ -34,8 +34,8 @@ namespace ConstructionManagementSystem.Repositories
 
         public string GetDataDirectory()
         {
-            var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            var dataDir = Path.Combine(appData, "ConstructionManagementSystem");
+            var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            var dataDir = Path.Combine(baseDir, "Data");
             if (!Directory.Exists(dataDir))
             {
                 Directory.CreateDirectory(dataDir);
@@ -83,19 +83,22 @@ namespace ConstructionManagementSystem.Repositories
                 workReports = LoadFromFile<List<WorkReport>>(Path.Combine(dataDir, "workreports.json")) ?? new List<WorkReport>();
                 customers = LoadFromFile<List<Customer>>(Path.Combine(dataDir, "customers.json")) ?? new List<Customer>();
 
-                if (!departments.Any())
+                bool databaseEmpty = !departments.Any() && !employees.Any() && !workers.Any()
+                                  && !sites.Any() && !objects.Any() && !brigades.Any()
+                                  && !equipment.Any() && !workSchedules.Any() && !estimates.Any();
+
+                if (databaseEmpty)
                 {
                     InitializeSampleData();
                 }
 
-                // ✅ ДОБАВИТЬ СЮДА: Гарантированная очистка при каждой загрузке
                 RemoveDuplicateCustomers();
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Ошибка при загрузке данных: {ex.Message}");
                 InitializeSampleData();
-                RemoveDuplicateCustomers(); // И здесь тоже на всякий случай
+                RemoveDuplicateCustomers();
             }
         }
 
@@ -132,6 +135,20 @@ namespace ConstructionManagementSystem.Repositories
             };
             AddEmployee(head);
 
+            var head2 = new Employee
+            {
+                FullName = "Волков Дмитрий Сергеевич",
+                Phone = "+7 (900) 777-77-77",
+                Email = "volkov@standart.ru",
+                Position = Position.DepartmentHead,
+                SiteId = null,
+                IsBrigadeLeader = false,
+                Education = "Высшее",
+                ExperienceYears = 12,
+                Certification = "Аттестат соответствия"
+            };
+            AddEmployee(head2);
+
             var siteManager = new Employee
             {
                 FullName = "Рудников Алексей Петрович",
@@ -145,6 +162,20 @@ namespace ConstructionManagementSystem.Repositories
                 Certification = "Допуск СРО"
             };
             AddEmployee(siteManager);
+
+            var siteManager2 = new Employee
+            {
+                FullName = "Белов Андрей Викторович",
+                Phone = "+7 (900) 888-88-88",
+                Email = "belov@standart.ru",
+                Position = Position.SiteManager,
+                SiteId = null,
+                IsBrigadeLeader = false,
+                Education = "Высшее",
+                ExperienceYears = 7,
+                Certification = "Допуск СРО"
+            };
+            AddEmployee(siteManager2);
 
             var foreman = new Employee
             {
