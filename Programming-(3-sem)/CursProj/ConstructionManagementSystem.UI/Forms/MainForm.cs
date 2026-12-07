@@ -6,6 +6,7 @@ using ConstructionManagementSystem.Models;
 
 namespace ConstructionManagementSystem.Forms
 {
+    // Главное окно приложения
     public partial class MainForm : Form
     {
         private IConstructionRepository repository;
@@ -21,19 +22,16 @@ namespace ConstructionManagementSystem.Forms
         {
             this.SuspendLayout();
 
-            // Main Form
             this.Text = "Система управления строительной организацией";
             this.Size = new Size(1200, 700);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.Icon = SystemIcons.Application;
 
-            // TabControl
             mainTabControl = new TabControl
             {
                 Dock = DockStyle.Fill
             };
 
-            // Вкладки
             var departmentsTab = new TabPage("Строительные управления");
             var sitesTab = new TabPage("Участки");
             var objectsTab = new TabPage("Объекты");
@@ -54,7 +52,6 @@ namespace ConstructionManagementSystem.Forms
             mainTabControl.TabPages.Add(estimatesTab);
             mainTabControl.TabPages.Add(reportsTab);
 
-            // Настройка вкладок
             SetupDepartmentsTab(departmentsTab);
             SetupSitesTab(sitesTab);
             SetupObjectsTab(objectsTab);
@@ -69,7 +66,7 @@ namespace ConstructionManagementSystem.Forms
             this.ResumeLayout(false);
         }
 
-        // ================== ВКЛАДКА СТРОИТЕЛЬНЫХ УПРАВЛЕНИЙ ==================
+        // Вкладка строительных управлений
         private void SetupDepartmentsTab(TabPage tabPage)
         {
             var departmentsForm = new DepartmentsManagementForm(repository)
@@ -83,7 +80,7 @@ namespace ConstructionManagementSystem.Forms
             departmentsForm.Show();
         }
 
-        // ================== ВКЛАДКА УЧАСТКОВ ==================
+        // Вкладка участков
         private void SetupSitesTab(TabPage tabPage)
         {
             var sitesForm = new SitesManagementForm(repository)
@@ -97,7 +94,7 @@ namespace ConstructionManagementSystem.Forms
             sitesForm.Show();
         }
 
-        // ================== ВКЛАДКА ОБЪЕКТОВ ==================
+        // Вкладка объектов
         private void SetupObjectsTab(TabPage tabPage)
         {
             var objectsForm = new ObjectsManagementForm(repository)
@@ -111,7 +108,7 @@ namespace ConstructionManagementSystem.Forms
             objectsForm.Show();
         }
 
-        // ================== ВКЛАДКА ПЕРСОНАЛА ==================
+        // Вкладка персонала
         private void SetupPersonnelTab(TabPage tabPage)
         {
             var personnelForm = new PersonnelManagementForm(repository)
@@ -125,7 +122,7 @@ namespace ConstructionManagementSystem.Forms
             personnelForm.Show();
         }
 
-        // ================== ВКЛАДКА БРИГАД ==================
+        // Вкладка бригад
         private void SetupBrigadesTab(TabPage tabPage)
         {
             var brigadesForm = new BrigadesManagementForm(repository)
@@ -139,7 +136,7 @@ namespace ConstructionManagementSystem.Forms
             brigadesForm.Show();
         }
 
-        // ================== ВКЛАДКА ТЕХНИКИ ==================
+        // Вкладка техники
         private void SetupEquipmentTab(TabPage tabPage)
         {
             var equipmentForm = new EquipmentManagementForm(repository)
@@ -153,7 +150,7 @@ namespace ConstructionManagementSystem.Forms
             equipmentForm.Show();
         }
 
-        // ================== ВКЛАДКА ГРАФИКОВ РАБОТ ==================
+        // Вкладка графиков работ
         private void SetupSchedulesTab(TabPage tabPage)
         {
             var schedulesForm = new WorkSchedulesForm(repository)
@@ -167,7 +164,7 @@ namespace ConstructionManagementSystem.Forms
             schedulesForm.Show();
         }
 
-        // ================== ВКЛАДКА СМЕТ ==================
+        // Вкладка смет
         private void SetupEstimatesTab(TabPage tabPage)
         {
             var estimatesForm = new EstimatesManagementForm(repository)
@@ -181,7 +178,7 @@ namespace ConstructionManagementSystem.Forms
             estimatesForm.Show();
         }
 
-        // ================== ВКЛАДКА ОТЧЕТОВ ==================
+        // Вкладка отчётов
         private void SetupReportsTab(TabPage tabPage)
         {
             var reportsForm = new ReportsForm(repository)

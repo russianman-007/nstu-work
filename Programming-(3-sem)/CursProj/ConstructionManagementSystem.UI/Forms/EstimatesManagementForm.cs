@@ -8,6 +8,7 @@ using ConstructionManagementSystem.Models;
 
 namespace ConstructionManagementSystem.Forms
 {
+    // Вкладка смет
     public class EstimatesManagementForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -77,14 +78,13 @@ namespace ConstructionManagementSystem.Forms
                 BackColor = Color.LightGray
             };
 
-            // ✅ ИСПРАВЛЕНО: Фильтр по объектам с названиями
             cmbFilterObject = new ComboBox
             {
                 Location = new Point(194, 12),
                 Width = 205,
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                DisplayMember = "Name",  // ✅ Показывать название объекта
-                ValueMember = "Id"       // ✅ Хранить ID объекта
+                DisplayMember = "Name",
+                ValueMember = "Id"
             };
             cmbFilterObject.Items.Add(new ConstructionObject { Id = 0, Name = "Все объекты" });
             cmbFilterObject.Items.AddRange(repository.GetObjects().ToArray());
@@ -214,10 +214,9 @@ namespace ConstructionManagementSystem.Forms
                     (e.ActualCost - e.TotalCost).ToString("C", ruCulture) : "-"
             }).ToList();
 
-            // ✅ ИСПРАВЛЕНО: Фильтр по объектам через ID
             if (cmbFilterObject.SelectedIndex > 0 && cmbFilterObject.SelectedItem is ConstructionObject selectedObject)
             {
-                if (selectedObject.Id > 0)  // Не "Все объекты"
+                if (selectedObject.Id > 0)
                 {
                     estimates = estimates.Where(e =>
                         repository.GetEstimates().Any(est => est.ObjectId == selectedObject.Id && est.Id.ToString() == e.Id.ToString())
@@ -303,7 +302,7 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
-    // Форма добавления/редактирования сметы
+    // Форма добавления сметы
     public class AddEstimateForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -425,7 +424,7 @@ namespace ConstructionManagementSystem.Forms
             if (!decimal.TryParse(priceText, NumberStyles.Number,
                 CultureInfo.InvariantCulture, out decimal unitPrice) || unitPrice <= 0)
             {
-                MessageBox.Show("Введите корректную цену (например: 150.50 или 150,50)!", "Ошибка",
+                MessageBox.Show("Введите корректную цену!", "Ошибка",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -446,7 +445,7 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
-    // Форма отчета о перерасходах материалов
+    // Форма отчета о перерасходах
     public class OverrunReportForm : Form
     {
         public OverrunReportForm(dynamic overruns)

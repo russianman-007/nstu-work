@@ -8,6 +8,7 @@ using System.Windows.Forms;
 
 namespace ConstructionManagementSystem.Forms
 {
+    // Вкладка графиков работ
     public class WorkSchedulesForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -233,6 +234,7 @@ namespace ConstructionManagementSystem.Forms
                 allSchedules = allSchedules.Where(s => s.WorkType == selectedWorkType).ToList();
             }
 
+            // Фильтр по задержкам
             if (chkShowDelayed.Checked)
             {
                 allSchedules = allSchedules.Where(s => CalculateStatus(s) == WorkStatus.Delayed).ToList();
@@ -254,6 +256,7 @@ namespace ConstructionManagementSystem.Forms
             schedulesGrid.DataSource = schedules;
         }
 
+        // Вычисление статуса графика на основе сравнения текущей даты с плановыми и фактическими сроками
         private WorkStatus CalculateStatus(WorkSchedule s)
         {
             var now = DateTime.Today;
@@ -416,7 +419,7 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
-    // ✅ ФОРМА ДОБАВЛЕНИЯ/РЕДАКТИРОВАНИЯ ГРАФИКА РАБОТ
+    // Форма добавления и редактирования графика работ
     public class AddWorkScheduleForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -457,7 +460,8 @@ namespace ConstructionManagementSystem.Forms
             var lblObject = new Label { Text = "* Объект:", Location = new Point(10, yPos), Size = new Size(LABEL_WIDTH, 20) };
             cmbObject = new ComboBox { Location = new Point(FIELD_X, yPos), Width = FIELD_WIDTH, DropDownStyle = ComboBoxStyle.DropDownList };
             cmbObject.DataSource = repository.GetObjects();
-            cmbObject.DisplayMember = "Name"; cmbObject.ValueMember = "Id";
+            cmbObject.DisplayMember = "Name";
+            cmbObject.ValueMember = "Id";
             Controls.Add(lblObject); Controls.Add(cmbObject);
             yPos += ROW_HEIGHT;
 
@@ -476,7 +480,8 @@ namespace ConstructionManagementSystem.Forms
             var lblBrigade = new Label { Text = "* Бригада:", Location = new Point(10, yPos), Size = new Size(LABEL_WIDTH, 20) };
             cmbBrigade = new ComboBox { Location = new Point(FIELD_X, yPos), Width = FIELD_WIDTH, DropDownStyle = ComboBoxStyle.DropDownList };
             cmbBrigade.DataSource = repository.GetBrigades();
-            cmbBrigade.DisplayMember = "Name"; cmbBrigade.ValueMember = "Id";
+            cmbBrigade.DisplayMember = "Name";
+            cmbBrigade.ValueMember = "Id";
             Controls.Add(lblBrigade); Controls.Add(cmbBrigade);
             yPos += ROW_HEIGHT;
 
@@ -561,7 +566,6 @@ namespace ConstructionManagementSystem.Forms
                 return;
             }
 
-            // Если заполнено частично, указываем конкретное незаполненное поле
             if (objectEmpty)
             {
                 MessageBox.Show("Выберите объект!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -592,8 +596,10 @@ namespace ConstructionManagementSystem.Forms
             schedule.PlannedEndDate = dtpPlannedEnd.Value;
             schedule.ActualStartDate = chkActualStart.Checked ? dtpActualStart.Value : (DateTime?)null;
             schedule.ActualEndDate = chkActualEnd.Checked ? dtpActualEnd.Value : (DateTime?)null;
+
             if (editingSchedule == null) repository.AddWorkSchedule(schedule);
             else repository.UpdateWorkSchedule(editingSchedule);
+
             MessageBox.Show("График работ успешно сохранен!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
             DialogResult = DialogResult.OK; Close();
         }
@@ -627,7 +633,7 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
-    // ✅ ФОРМА ПРОСМОТРА И ДОБАВЛЕНИЯ ОТЧЕТОВ ПО ГРАФИКУ РАБОТ
+    // Форма просмотра и добавления отчетов по графику работ
     public class ScheduleReportsForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -704,7 +710,7 @@ namespace ConstructionManagementSystem.Forms
                 }
             });
 
-            // ✅ СКРЫТАЯ КОЛОНКА ID (для редактирования/удаления)
+            // Скрытая колонка ID для редактирования и удаления
             reportsGrid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "Id",
@@ -715,7 +721,6 @@ namespace ConstructionManagementSystem.Forms
 
             reportsGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Дата", DataPropertyName = "ReportDate", FillWeight = 1 });
             reportsGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Выполнено (%)", DataPropertyName = "Completed", FillWeight = 1 });
-            // ✅ ДОП. РАСХОДЫ ПОСЛЕ "ВЫПОЛНЕНО"
             reportsGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Доп. расходы", DataPropertyName = "AdditionalCosts", FillWeight = 1 });
             reportsGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Описание", DataPropertyName = "Description", FillWeight = 1 });
             reportsGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Проблемы", DataPropertyName = "Issues", FillWeight = 1 });
@@ -723,7 +728,6 @@ namespace ConstructionManagementSystem.Forms
 
         private void LoadReports()
         {
-            // Явно задаётся русская культура, чтобы выводился символ рубля
             var ruCulture = new CultureInfo("ru-RU");
 
             var reports = repository.GetWorkReports().Where(r => r.WorkScheduleId == scheduleId).Select(r => new
@@ -735,6 +739,7 @@ namespace ConstructionManagementSystem.Forms
                 Description = r.Description ?? "-",
                 Issues = r.Issues ?? "-"
             }).ToList();
+
             reportsGrid.DataSource = reports;
         }
 
@@ -785,7 +790,7 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
-    // ✅ НОВАЯ ФОРМА: Добавление/редактирование отчета по графику работ
+    // Форма добавления и редактирования отчета по графику работ
     public class AddWorkReportForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -818,7 +823,7 @@ namespace ConstructionManagementSystem.Forms
 
             int yPos = START_Y;
 
-            // Дата и Выполнено на одной строке
+            // Дата и процент выполнения на одной строке
             Controls.Add(new Label { Text = "Дата:", Location = new Point(10, yPos), Size = new Size(LABEL_WIDTH, 20) });
             dtpReportDate = new DateTimePicker { Location = new Point(FIELD_X, yPos), Width = 130, Format = DateTimePickerFormat.Short, Value = DateTime.Now };
             Controls.Add(dtpReportDate);
@@ -837,19 +842,18 @@ namespace ConstructionManagementSystem.Forms
             Controls.Add(txtAdditionalCosts);
             yPos += ROW_HEIGHT;
 
-            // Описание (обязательное, минимум 3 символа)
+            // Описание (обязательное поле, минимум 3 символа)
             Controls.Add(new Label { Text = "* Описание:", Location = new Point(10, yPos), Size = new Size(LABEL_WIDTH, 20) });
             txtDescription = new TextBox { Location = new Point(FIELD_X, yPos), Width = FIELD_WIDTH, Multiline = true, Height = 40 };
             Controls.Add(txtDescription);
             yPos += 50;
 
-            // Проблемы (необязательное)
+            // Проблемы (необязательное поле)
             Controls.Add(new Label { Text = "Проблемы:", Location = new Point(10, yPos), Size = new Size(LABEL_WIDTH, 20) });
             txtIssues = new TextBox { Location = new Point(FIELD_X, yPos), Width = FIELD_WIDTH, Multiline = true, Height = 40 };
             Controls.Add(txtIssues);
             yPos += 50;
 
-            // Кнопки
             var btnSave = new Button { Text = "Сохранить", Location = new Point(FIELD_X, yPos + 10), Size = new Size(100, 30) };
             var btnCancel = new Button { Text = "Отмена", Location = new Point(FIELD_X + 120, yPos + 10), Size = new Size(100, 30) };
             btnSave.Click += BtnSave_Click;
@@ -866,39 +870,35 @@ namespace ConstructionManagementSystem.Forms
             txtIssues.Text = editingReport.Issues ?? "";
         }
 
-        // Ограничение ввода: цифры, Backspace и один разделитель копеек
+        // Ограничение ввода: только цифры и один разделитель дробной части
         private void TxtAdditionalCosts_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Управляющие символы (Backspace, Delete, Ctrl+V и т.п.) не блокируются
             if (char.IsControl(e.KeyChar))
                 return;
 
             if (char.IsDigit(e.KeyChar))
                 return;
 
-            // Разделитель разрешён только один раз
             if ((e.KeyChar == ',' || e.KeyChar == '.')
                 && !txtAdditionalCosts.Text.Contains(",")
                 && !txtAdditionalCosts.Text.Contains("."))
                 return;
 
-            // Все прочие символы (буквы, знаки, пробелы) не вводятся
             e.Handled = true;
         }
 
-        // При получении фокуса убираем символ рубля, чтобы значение можно было редактировать
+        // При получении фокуса убираем символ рубля
         private void TxtAdditionalCosts_Enter(object sender, EventArgs e)
         {
             txtAdditionalCosts.Text = txtAdditionalCosts.Text.Replace("₽", "").Trim();
             txtAdditionalCosts.SelectionStart = txtAdditionalCosts.Text.Length;
         }
 
-        // При потере фокуса проверяем значение и оформляем с символом рубля (по образцу TxtBudget_Leave)
+        // При потере фокуса проверяем значение и оформляем с символом рубля
         private void TxtAdditionalCosts_Leave(object sender, EventArgs e)
         {
             string costsText = txtAdditionalCosts.Text.Replace("₽", "").Replace(" ", "").Trim();
 
-            // Поле необязательное: пустое значение оставляем пустым
             if (string.IsNullOrWhiteSpace(costsText))
             {
                 txtAdditionalCosts.Text = "";
@@ -937,7 +937,7 @@ namespace ConstructionManagementSystem.Forms
                 return;
             }
 
-            // Проверка дополнительных расходов: если поле заполнено, оно должно быть числом
+            // Проверка дополнительных расходов
             decimal? additionalCosts = null;
             if (!string.IsNullOrWhiteSpace(txtAdditionalCosts.Text))
             {

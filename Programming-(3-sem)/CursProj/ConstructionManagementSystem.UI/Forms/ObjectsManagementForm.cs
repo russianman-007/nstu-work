@@ -9,6 +9,7 @@ using ConstructionManagementSystem.Models;
 
 namespace ConstructionManagementSystem.Forms
 {
+    // Вкладка объектов
     public class ObjectsManagementForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -18,7 +19,7 @@ namespace ConstructionManagementSystem.Forms
         private ComboBox cmbFilterSite;
         private ComboBox cmbFilterType;
 
-        // ✅ Хранение характеристик в памяти (временно)
+        // Характеристики объектов хранятся в памяти до сохранения
         private Dictionary<int, ObjectSpecifications> specificationsCache = new Dictionary<int, ObjectSpecifications>();
 
         public ObjectsManagementForm(IConstructionRepository repo)
@@ -52,7 +53,6 @@ namespace ConstructionManagementSystem.Forms
             SetupObjectsGrid();
 
             contextMenuStrip = new ContextMenuStrip();
-
             var editMenuItem = new ToolStripMenuItem("Редактировать", null, ContextMenu_Edit_Click);
             var specsMenuItem = new ToolStripMenuItem("Характеристики", null, ContextMenu_ViewSpecifications_Click);
             var scheduleMenuItem = new ToolStripMenuItem("График работ", null, ContextMenu_ViewSchedule_Click);
@@ -248,19 +248,17 @@ namespace ConstructionManagementSystem.Forms
             objectsGrid.DataSource = objects;
         }
 
+        // Статус объекта вычисляется на основе текущей даты и плановых сроков
         private string GetObjectStatus(ConstructionObject obj)
         {
             if (obj.ActualEndDate.HasValue)
                 return "Завершен";
 
             var now = DateTime.Today;
-
             if (now < obj.StartDate.Date)
                 return "Запланирован";
-
             if (now > obj.PlannedEndDate.Date)
                 return "Завершен";
-
             return "В работе";
         }
 
@@ -314,7 +312,6 @@ namespace ConstructionManagementSystem.Forms
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return -1;
             }
-
             return (int)objectsGrid.CurrentRow.Cells["Id"].Value;
         }
 
@@ -422,7 +419,7 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
-    // Форма добавления/редактирования объекта
+    // Форма добавления объекта
     public class AddObjectForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -447,6 +444,7 @@ namespace ConstructionManagementSystem.Forms
         }
 
         public AddObjectForm(IConstructionRepository repo) : this(repo, null) { }
+
         public AddObjectForm(IConstructionRepository repo, ConstructionObject objToEdit)
         {
             repository = repo;
@@ -504,7 +502,6 @@ namespace ConstructionManagementSystem.Forms
             cmbType.DataSource = typeItems;
             cmbType.DisplayMember = "DisplayName";
             cmbType.ValueMember = "Type";
-
             yPos += 35;
 
             var lblSite = new Label
@@ -552,10 +549,8 @@ namespace ConstructionManagementSystem.Forms
                 Location = new Point(120, yPos),
                 Width = 280
             };
-
             txtBudget.TextChanged += TxtBudget_TextChanged;
             txtBudget.Leave += TxtBudget_Leave;
-
             yPos += 35;
 
             var lblPeriod = new Label
@@ -565,7 +560,6 @@ namespace ConstructionManagementSystem.Forms
                 Size = new Size(100, 23),
                 TextAlign = ContentAlignment.MiddleLeft
             };
-
             var lblFrom = new Label
             {
                 Text = "с",
@@ -573,7 +567,6 @@ namespace ConstructionManagementSystem.Forms
                 Size = new Size(20, 23),
                 TextAlign = ContentAlignment.MiddleLeft
             };
-
             dtpStartDate = new DateTimePicker
             {
                 Location = new Point(145, yPos),
@@ -581,7 +574,6 @@ namespace ConstructionManagementSystem.Forms
                 Value = DateTime.Now,
                 Format = DateTimePickerFormat.Short
             };
-
             var lblTo = new Label
             {
                 Text = "по",
@@ -589,7 +581,6 @@ namespace ConstructionManagementSystem.Forms
                 Size = new Size(25, 23),
                 TextAlign = ContentAlignment.MiddleCenter
             };
-
             dtpPlannedEndDate = new DateTimePicker
             {
                 Location = new Point(290, yPos),
@@ -611,7 +602,6 @@ namespace ConstructionManagementSystem.Forms
                 Location = new Point(240, yPos + 10),
                 Size = new Size(100, 30)
             };
-
             btnSave.Click += BtnSave_Click;
             btnCancel.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
 
@@ -627,6 +617,7 @@ namespace ConstructionManagementSystem.Forms
             });
         }
 
+        // Первая буква названия объекта приводится к заглавной
         private void TxtName_Leave(object sender, EventArgs e)
         {
             if (!string.IsNullOrWhiteSpace(txtName.Text))
@@ -646,6 +637,7 @@ namespace ConstructionManagementSystem.Forms
             }
         }
 
+        // Значение бюджета оформляется с двумя знаками после запятой и символом рубля
         private void TxtBudget_Leave(object sender, EventArgs e)
         {
             string budgetText = txtBudget.Text.Replace("₽", "").Replace(" ", "").Trim();
@@ -759,7 +751,7 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
-    // ✅ КЛАСС ХАРАКТЕРИСТИК (должен быть в файле!)
+    // Класс для хранения характеристик объекта
     public class ObjectSpecifications
     {
         public int ObjectId { get; set; }
@@ -769,7 +761,7 @@ namespace ConstructionManagementSystem.Forms
         public string Spec4 { get; set; }
     }
 
-    // Форма характеристик объекта
+    // Форма ввода характеристик объекта
     public class ObjectSpecificationsForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -810,13 +802,13 @@ namespace ConstructionManagementSystem.Forms
 
             var fieldLabels = GetSpecificationLabels(objectType);
 
-            // Создаем 4 поля характеристик
+            // Для каждого типа объекта создаются четыре поля характеристик
             for (int i = 0; i < 4; i++)
             {
                 var lbl = new Label { Text = fieldLabels[i] + ":", Location = new Point(10, yPos), Size = new Size(LABEL_WIDTH, 20) };
                 Controls.Add(lbl);
 
-                // Для дорог 4-е поле — ComboBox с типом покрытия
+                // Для дорог четвертое поле — ComboBox с типом покрытия
                 if (objectType == ObjectType.Road && i == 3)
                 {
                     cmbSpec4 = new ComboBox
@@ -831,10 +823,9 @@ namespace ConstructionManagementSystem.Forms
                 else
                 {
                     var txt = new TextBox { Location = new Point(FIELD_X, yPos), Width = FIELD_WIDTH };
-                    txt.KeyPress += TxtSpec_KeyPress;  // Ограничение: только цифры
+                    txt.KeyPress += TxtSpec_KeyPress;
                     Controls.Add(txt);
 
-                    // Сохраняем ссылку на TextBox в массив
                     if (i == 0) txtSpec1 = txt;
                     else if (i == 1) txtSpec2 = txt;
                     else if (i == 2) txtSpec3 = txt;
@@ -854,6 +845,7 @@ namespace ConstructionManagementSystem.Forms
             Controls.Add(btnCancel);
         }
 
+        // В поля характеристик допускается ввод только цифр и одного разделителя
         private void TxtSpec_KeyPress(object sender, KeyPressEventArgs e)
         {
             if (char.IsControl(e.KeyChar))
@@ -862,7 +854,6 @@ namespace ConstructionManagementSystem.Forms
             if (char.IsDigit(e.KeyChar))
                 return;
 
-            // Разделитель разрешён только один раз
             if ((e.KeyChar == ',' || e.KeyChar == '.')
                 && !((TextBox)sender).Text.Contains(",")
                 && !((TextBox)sender).Text.Contains("."))
@@ -921,13 +912,13 @@ namespace ConstructionManagementSystem.Forms
 
         private void BtnSave_Click(object sender, EventArgs e)
         {
-            // Проверка: если поле заполнено, оно должно быть числом
+            // Если поле заполнено, оно должно содержать число
             TextBox[] textBoxes = new[] { txtSpec1, txtSpec2, txtSpec3, txtSpec4 };
             string[] labels = GetSpecificationLabels(objectType);
 
             for (int i = 0; i < textBoxes.Length; i++)
             {
-                if (textBoxes[i] == null) continue;  // Для дорог 4-е поле — ComboBox, пропускаем
+                if (textBoxes[i] == null) continue;
 
                 string text = textBoxes[i].Text.Trim();
                 if (string.IsNullOrEmpty(text))
@@ -942,7 +933,6 @@ namespace ConstructionManagementSystem.Forms
                 }
             }
 
-            // Получаем значение 4-го поля
             string spec4Value = (objectType == ObjectType.Road && cmbSpec4 != null)
                 ? (cmbSpec4.SelectedItem?.ToString() ?? "")
                 : (txtSpec4?.Text.Trim() ?? "");
@@ -1078,6 +1068,7 @@ namespace ConstructionManagementSystem.Forms
             }
         }
 
+        // Статус графика вычисляется на основе сравнения текущей даты с плановыми и фактическими сроками
         private WorkStatus CalculateStatus(WorkSchedule s)
         {
             var now = DateTime.Today;
@@ -1261,6 +1252,7 @@ namespace ConstructionManagementSystem.Forms
             lblTotalBudget.Text = $"Плановая стоимость: {totalBudget.ToString("C", ruCulture)}";
             lblTotalActual.Text = $"Фактическая стоимость: {totalActual.ToString("C", ruCulture)}";
 
+            // При превышении фактической стоимости над плановой итог выделяется красным
             if (totalActual > totalBudget)
                 lblTotalActual.ForeColor = Color.Red;
         }
@@ -1279,7 +1271,7 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
-    // ✅ Форма просмотра отчета объекта (с характеристиками)
+    // Форма сводного отчета по объекту
     public class ObjectReportForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -1340,11 +1332,10 @@ namespace ConstructionManagementSystem.Forms
             var ruCulture = new CultureInfo("ru-RU");
             reportText.AppendLine($"Плановый бюджет: {obj.Budget.ToString("C", ruCulture)}");
 
-            // ✅ РАСЧЕТ ФАКТИЧЕСКИХ ЗАТРАТ из сметы
+            // Фактические затраты рассчитываются как сумма фактических стоимостей всех материалов сметы
             decimal actualCost = estimates.Sum(e => e.ActualCost);
             reportText.AppendLine($"Фактические затраты: {actualCost.ToString("C", ruCulture)}");
 
-            // ✅ Характеристики объекта
             if (specificationsCache.ContainsKey(objectId))
             {
                 var specs = specificationsCache[objectId];

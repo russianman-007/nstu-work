@@ -8,6 +8,7 @@ using ConstructionManagementSystem.Models;
 
 namespace ConstructionManagementSystem.Forms
 {
+    // Вкладка отчётов
     public class ReportsForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -137,8 +138,7 @@ namespace ConstructionManagementSystem.Forms
             }
         }
 
-        // === ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ ПЕРЕВОДА ===
-
+        // Вспомогательные методы перевода
         private string GetWorkTypeInRussian(WorkType type)
         {
             switch (type)
@@ -199,8 +199,7 @@ namespace ConstructionManagementSystem.Forms
             }
         }
 
-        // === МЕТОДЫ ГЕНЕРАЦИИ ОТЧЕТОВ ===
-
+        // Отчёт о загруженности участков
         private void GenerateSiteLoadReport()
         {
             var sites = repository.GetSites().Select(s => new
@@ -242,12 +241,13 @@ namespace ConstructionManagementSystem.Forms
             AddRowNumbers(reportGrid);
         }
 
+        // Отчёт о задержках по графикам работ
         private void GenerateDelayedWorksReport()
         {
             var delayedSchedules = repository.GetDelayedSchedules().Select(s => new
             {
                 Object = repository.GetObject(s.ObjectId)?.Name ?? "Неизвестно",
-                WorkType = GetWorkTypeInRussian(s.WorkType),  // ✅ РУССКИЙ перевод
+                WorkType = GetWorkTypeInRussian(s.WorkType),
                 Brigade = repository.GetBrigade(s.BrigadeId)?.Name ?? "Неизвестно",
                 PlannedStart = s.PlannedStartDate.ToString("dd.MM.yyyy"),
                 PlannedEnd = s.PlannedEndDate.ToString("dd.MM.yyyy"),
@@ -285,6 +285,7 @@ namespace ConstructionManagementSystem.Forms
             AddRowNumbers(reportGrid);
         }
 
+        // Отчёт о перерасходе материалов
         private void GenerateMaterialOverrunReport()
         {
             var ruCulture = new CultureInfo("ru-RU");
@@ -329,6 +330,7 @@ namespace ConstructionManagementSystem.Forms
             AddRowNumbers(reportGrid);
         }
 
+        // Отчёт об использовании техники
         private void GenerateEquipmentUsageReport()
         {
             var equipment = repository.GetEquipment().Select(e => new
@@ -370,6 +372,7 @@ namespace ConstructionManagementSystem.Forms
             AddRowNumbers(reportGrid);
         }
 
+        // Статус техники вычисляется динамически на основе признаков неисправности и назначения
         private string CalculateEquipmentStatus(Equipment e)
         {
             if (e.IsBroken) return "maintenance";
@@ -379,6 +382,7 @@ namespace ConstructionManagementSystem.Forms
             return "available";
         }
 
+        // Финансовый отчёт
         private void GenerateFinancialReport()
         {
             var ruCulture = new CultureInfo("ru-RU");
@@ -427,6 +431,7 @@ namespace ConstructionManagementSystem.Forms
             AddRowNumbers(reportGrid);
         }
 
+        // Отчёт о работах по периоду
         private void GenerateWorksByPeriodReport()
         {
             var fromDate = dtpFromDate.Value;
@@ -437,7 +442,7 @@ namespace ConstructionManagementSystem.Forms
                 .Select(s => new
                 {
                     Object = repository.GetObject(s.ObjectId)?.Name ?? "Неизвестно",
-                    WorkType = GetWorkTypeInRussian(s.WorkType),  // ✅ РУССКИЙ перевод
+                    WorkType = GetWorkTypeInRussian(s.WorkType),
                     Brigade = repository.GetBrigade(s.BrigadeId)?.Name ?? "Неизвестно",
                     StartDate = s.PlannedStartDate.ToString("dd.MM.yyyy"),
                     EndDate = s.PlannedEndDate.ToString("dd.MM.yyyy"),

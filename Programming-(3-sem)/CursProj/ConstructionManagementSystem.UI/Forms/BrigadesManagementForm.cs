@@ -7,6 +7,7 @@ using ConstructionManagementSystem.Models;
 
 namespace ConstructionManagementSystem.Forms
 {
+    // Вкладка бригад
     public class BrigadesManagementForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -40,7 +41,7 @@ namespace ConstructionManagementSystem.Forms
                 BackgroundColor = Color.White
             };
 
-            // ✅ ИСПРАВЛЕНИЕ: нумерация после полной загрузки данных
+            // Нумерация строк выполняется после полной загрузки данных
             brigadesGrid.DataBindingComplete += (s, e) => AddRowNumbers(brigadesGrid);
 
             SetupBrigadesGrid();
@@ -80,24 +81,24 @@ namespace ConstructionManagementSystem.Forms
         {
             brigadesGrid.Columns.Clear();
 
-            // === КОЛОНКА "№" (МАЛЕНЬКАЯ: фиксированная ширина 25px) ===
+            // Колонка "№" имеет фиксированную ширину
             brigadesGrid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "RowNumber",
                 HeaderText = "№",
-                Width = 25,  // ← ФИКСИРОВАННАЯ МАЛЕНЬКАЯ ШИРИНА
+                Width = 25,
                 ReadOnly = true,
                 SortMode = DataGridViewColumnSortMode.NotSortable,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.None,  // ← НЕ участвовать в AutoSize
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
                 DefaultCellStyle = new DataGridViewCellStyle
                 {
-                    Alignment = DataGridViewContentAlignment.MiddleLeft,  // ← По левому краю
-                    Font = new Font("Segoe UI", 9, FontStyle.Regular),    // ← Обычный шрифт
-                    BackColor = Color.White                                // ← Белый фон
+                    Alignment = DataGridViewContentAlignment.MiddleLeft,
+                    Font = new Font("Segoe UI", 9, FontStyle.Regular),
+                    BackColor = Color.White
                 }
             });
 
-            // Скрытый реальный ID
+            // Скрытая колонка с реальным идентификатором
             brigadesGrid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "Id",
@@ -106,7 +107,6 @@ namespace ConstructionManagementSystem.Forms
                 Visible = false
             });
 
-            // Остальные колонки (ОДИНАКОВОГО размера: FillWeight = 1)
             brigadesGrid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "Name",
@@ -163,10 +163,8 @@ namespace ConstructionManagementSystem.Forms
             }).ToList();
 
             brigadesGrid.DataSource = brigades;
-            // ✅ УБРАНО: AddRowNumbers вызывается автоматически через DataBindingComplete
         }
 
-        // === ВСПОМОГАТЕЛЬНЫЙ МЕТОД: добавление порядковых номеров ===
         private void AddRowNumbers(DataGridView grid, string columnName = "RowNumber")
         {
             if (!grid.Columns.Contains(columnName))
@@ -246,6 +244,7 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
+    // Форма добавления бригады
     public class AddBrigadeForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -274,11 +273,16 @@ namespace ConstructionManagementSystem.Forms
             this.MinimizeBox = false;
 
             int yPos = 20;
+
             Controls.Add(new Label { Text = "* Название:", Location = new Point(10, yPos), Size = new Size(100, 20) });
-            Controls.Add(txtName = new TextBox { Location = new Point(120, yPos), Width = 280 }); yPos += 35;
+            Controls.Add(txtName = new TextBox { Location = new Point(120, yPos), Width = 280 });
+            yPos += 35;
 
             Controls.Add(new Label { Text = "* Бригадир:", Location = new Point(10, yPos), Size = new Size(100, 20) });
-            Controls.Add(cmbLeader = new ComboBox { Location = new Point(120, yPos), Width = 280, DropDownStyle = ComboBoxStyle.DropDownList }); yPos += 35;
+            Controls.Add(cmbLeader = new ComboBox { Location = new Point(120, yPos), Width = 280, DropDownStyle = ComboBoxStyle.DropDownList });
+            yPos += 35;
+
+            // В список бригадиров включаются прорабы, мастера и начальники участков
             var leaders = repository.GetEmployees().Where(e =>
                 e.Position == Position.Foreman ||
                 e.Position == Position.Master ||
@@ -289,13 +293,17 @@ namespace ConstructionManagementSystem.Forms
             cmbLeader.ValueMember = "Id";
 
             Controls.Add(new Label { Text = "Объект:", Location = new Point(10, yPos), Size = new Size(100, 20) });
-            Controls.Add(cmbObject = new ComboBox { Location = new Point(120, yPos), Width = 280, DropDownStyle = ComboBoxStyle.DropDownList }); yPos += 35;
+            Controls.Add(cmbObject = new ComboBox { Location = new Point(120, yPos), Width = 280, DropDownStyle = ComboBoxStyle.DropDownList });
+            yPos += 35;
+
             cmbObject.DataSource = repository.GetObjects();
             cmbObject.DisplayMember = "Name";
             cmbObject.ValueMember = "Id";
 
             Controls.Add(new Label { Text = "Вид работ:", Location = new Point(10, yPos), Size = new Size(100, 20) });
-            Controls.Add(cmbWorkType = new ComboBox { Location = new Point(120, yPos), Width = 280, DropDownStyle = ComboBoxStyle.DropDownList }); yPos += 45;
+            Controls.Add(cmbWorkType = new ComboBox { Location = new Point(120, yPos), Width = 280, DropDownStyle = ComboBoxStyle.DropDownList });
+            yPos += 45;
+
             cmbWorkType.Items.Add("Фундаментные работы");
             cmbWorkType.Items.Add("Кирпичная кладка");
             cmbWorkType.Items.Add("Сантехнические работы");
@@ -322,19 +330,17 @@ namespace ConstructionManagementSystem.Forms
             else cmbWorkType.SelectedIndex = -1;
         }
 
-                private void BtnSave_Click(object sender, EventArgs e)
+        private void BtnSave_Click(object sender, EventArgs e)
         {
             bool nameEmpty = string.IsNullOrWhiteSpace(txtName.Text);
             bool leaderEmpty = cmbLeader.SelectedValue == null;
 
-            // Общее сообщение выводится только когда не заполнено ни одно обязательное поле
             if (nameEmpty && leaderEmpty)
             {
                 MessageBox.Show("Заполните обязательные поля!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
-            // Если заполнено частично, указываем конкретное незаполненное поле
             if (nameEmpty)
             {
                 MessageBox.Show("Введите название бригады!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -342,7 +348,6 @@ namespace ConstructionManagementSystem.Forms
                 return;
             }
 
-            // Проверка длины названия бригады: минимум 2 символа
             if (txtName.Text.Trim().Length < 2)
             {
                 MessageBox.Show("Название бригады должно содержать не менее 2 символов!", "Ошибка",
@@ -360,6 +365,7 @@ namespace ConstructionManagementSystem.Forms
 
             int leaderId = (int)cmbLeader.SelectedValue;
             int objectId = cmbObject.SelectedValue != null ? (int)cmbObject.SelectedValue : 0;
+
             var workTypeMap = new System.Collections.Generic.Dictionary<string, WorkType>
             {
                 { "Фундаментные работы", WorkType.Foundation },
@@ -369,9 +375,11 @@ namespace ConstructionManagementSystem.Forms
                 { "Отделочные работы", WorkType.Finishing },
                 { "Дорожные работы", WorkType.Roadwork }
             };
+
             WorkType? workType = null;
             if (cmbWorkType.SelectedItem != null && workTypeMap.ContainsKey(cmbWorkType.SelectedItem.ToString()))
                 workType = workTypeMap[cmbWorkType.SelectedItem.ToString()];
+
             if (editingBrigade == null)
             {
                 repository.AddBrigade(new Brigade { Name = txtName.Text.Trim(), LeaderId = leaderId, CurrentObjectId = objectId, CurrentWorkType = workType });
@@ -384,6 +392,7 @@ namespace ConstructionManagementSystem.Forms
                 editingBrigade.CurrentWorkType = workType;
                 repository.UpdateBrigade(editingBrigade);
             }
+
             MessageBox.Show("Бригада успешно сохранена!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
             DialogResult = DialogResult.OK; Close();
         }
@@ -403,7 +412,7 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
-    // === ФОРМА: ДОБАВЛЕНИЕ РАБОЧЕГО В БРИГАДУ ===
+    // Форма добавления рабочего в бригаду
     public class AddWorkerToBrigadeForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -428,28 +437,38 @@ namespace ConstructionManagementSystem.Forms
             this.MinimizeBox = false;
 
             int yPos = 20;
+
             Controls.Add(new Label { Text = "* Рабочий:", Location = new Point(10, yPos), Size = new Size(100, 20) });
             cmbWorker = new ComboBox { Location = new Point(120, yPos), Width = 280, DropDownStyle = ComboBoxStyle.DropDownList };
-            cmbWorker.DisplayMember = "FullName"; cmbWorker.ValueMember = "Id";
+            cmbWorker.DisplayMember = "FullName";
+            cmbWorker.ValueMember = "Id";
             var allWorkers = repository.GetWorkers() ?? new System.Collections.Generic.List<Worker>();
             cmbWorker.DataSource = allWorkers;
-            Controls.Add(cmbWorker); yPos += 35;
+            Controls.Add(cmbWorker);
+            yPos += 35;
 
             lblSpecialty = new Label { Text = "Специальность: -", Location = new Point(10, yPos), Size = new Size(300, 20) };
             cmbWorker.SelectedIndexChanged += (s, e) => { if (cmbWorker.SelectedItem is Worker w) lblSpecialty.Text = $"Специальность: {GetSpecialtyInRussian(w.Specialty)}"; };
-            Controls.Add(lblSpecialty); yPos += 45;
+            Controls.Add(lblSpecialty);
+            yPos += 45;
 
             var btnSave = new Button { Text = "Добавить", Location = new Point(120, yPos), Size = new Size(100, 30) };
             var btnCancel = new Button { Text = "Отмена", Location = new Point(240, yPos), Size = new Size(100, 30) };
             btnSave.Click += BtnSave_Click;
             btnCancel.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
             Controls.Add(btnSave); Controls.Add(btnCancel);
+
             if (cmbWorker.SelectedItem is Worker initialWorker) lblSpecialty.Text = $"Специальность: {GetSpecialtyInRussian(initialWorker.Specialty)}";
         }
 
         private void BtnSave_Click(object sender, EventArgs e)
         {
-            if (cmbWorker.SelectedValue == null) { MessageBox.Show("Выберите рабочего!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+            if (cmbWorker.SelectedValue == null)
+            {
+                MessageBox.Show("Выберите рабочего!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             int workerId = (int)cmbWorker.SelectedValue;
             var worker = repository.GetWorker(workerId);
             if (worker != null)
@@ -477,7 +496,7 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
-    // === ФОРМА: СОСТАВ БРИГАДЫ С КОНТЕКСТНЫМ МЕНЮ ===
+    // Форма просмотра состава бригады
     public class BrigadeWorkersForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -513,7 +532,6 @@ namespace ConstructionManagementSystem.Forms
                 BackgroundColor = Color.White
             };
 
-            // ✅ ИСПРАВЛЕНИЕ: нумерация после полной загрузки данных
             workersGrid.DataBindingComplete += (s, e) => AddRowNumbers(workersGrid);
 
             SetupWorkersGrid();
@@ -533,6 +551,7 @@ namespace ConstructionManagementSystem.Forms
             var mainPanel = new Panel { Dock = DockStyle.Fill };
             mainPanel.Controls.Add(workersGrid);
             mainPanel.Controls.Add(buttonPanel);
+
             this.Controls.Add(mainPanel);
         }
 
@@ -540,7 +559,6 @@ namespace ConstructionManagementSystem.Forms
         {
             workersGrid.Columns.Clear();
 
-            // === КОЛОНКА "№" (МАЛЕНЬКАЯ: фиксированная ширина 25px) ===
             workersGrid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "RowNumber",
@@ -557,10 +575,7 @@ namespace ConstructionManagementSystem.Forms
                 }
             });
 
-            // Скрытый реальный ID
             workersGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "WorkerId", HeaderText = "ID", DataPropertyName = "WorkerId", Visible = false });
-
-            // Остальные колонки (ОДИНАКОВОГО размера: FillWeight = 1)
             workersGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "ФИО", DataPropertyName = "FullName", FillWeight = 1 });
             workersGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Специальность", DataPropertyName = "Specialty", FillWeight = 1 });
             workersGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Разряд", DataPropertyName = "Qualification", FillWeight = 1 });
@@ -581,10 +596,8 @@ namespace ConstructionManagementSystem.Forms
             }).ToList();
 
             workersGrid.DataSource = workers;
-            // AddRowNumbers вызывается автоматически через DataBindingComplete
         }
 
-        // === ВСПОМОГАТЕЛЬНЫЙ МЕТОД: добавление порядковых номеров ===
         private void AddRowNumbers(DataGridView grid, string columnName = "RowNumber")
         {
             if (!grid.Columns.Contains(columnName)) return;
@@ -615,7 +628,11 @@ namespace ConstructionManagementSystem.Forms
 
         private int GetSelectedWorkerId()
         {
-            if (workersGrid.CurrentRow?.DataBoundItem == null) { MessageBox.Show("Выберите рабочего.", "Информация", MessageBoxButtons.OK, MessageBoxIcon.Information); return -1; }
+            if (workersGrid.CurrentRow?.DataBoundItem == null)
+            {
+                MessageBox.Show("Выберите рабочего.", "Информация", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return -1;
+            }
             return (int)workersGrid.CurrentRow.Cells["WorkerId"].Value;
         }
 
@@ -627,16 +644,21 @@ namespace ConstructionManagementSystem.Forms
 
         private void ContextMenu_EditWorker_Click(object? sender, EventArgs e)
         {
-            int workerId = GetSelectedWorkerId(); if (workerId < 0) return;
-            var worker = repository.GetWorker(workerId); if (worker == null) return;
+            int workerId = GetSelectedWorkerId();
+            if (workerId < 0) return;
+            var worker = repository.GetWorker(workerId);
+            if (worker == null) return;
             var form = new AddWorkerForm(repository, worker);
             if (form.ShowDialog() == DialogResult.OK) LoadWorkers();
         }
 
         private void ContextMenu_RemoveWorker_Click(object? sender, EventArgs e)
         {
-            int workerId = GetSelectedWorkerId(); if (workerId < 0) return;
-            var worker = repository.GetWorker(workerId); if (worker == null) return;
+            int workerId = GetSelectedWorkerId();
+            if (workerId < 0) return;
+            var worker = repository.GetWorker(workerId);
+            if (worker == null) return;
+
             if (MessageBox.Show($"Убрать рабочего \"{worker.FullName}\" из бригады?", "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 worker.BrigadeId = 0;
@@ -647,7 +669,7 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
-    // === ФОРМА: ДОБАВЛЕНИЕ/РЕДАКТИРОВАНИЕ РАБОЧЕГО ===
+    // Форма добавления рабочего
     public class AddWorkerForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -679,27 +701,28 @@ namespace ConstructionManagementSystem.Forms
             int yPos = 20;
 
             Controls.Add(new Label { Text = "* ФИО:", Location = new Point(10, yPos), Size = new Size(100, 20) });
-            Controls.Add(txtFullName = new TextBox { Location = new Point(120, yPos), Width = 280 }); yPos += 35;
+            Controls.Add(txtFullName = new TextBox { Location = new Point(120, yPos), Width = 280 });
+            yPos += 35;
 
             Controls.Add(new Label { Text = "Специальность:", Location = new Point(10, yPos), Size = new Size(100, 20) });
             Controls.Add(cmbSpecialty = new ComboBox { Location = new Point(120, yPos), Width = 280, DropDownStyle = ComboBoxStyle.DropDownList });
-
-            // ✅ DataSource — список русских названий, а не enum.
-            // Это гарантирует, что и в списке, и в выбранном значении будут русские названия.
+            // В списке специальностей отображаются русские названия
             cmbSpecialty.DataSource = Enum.GetValues(typeof(WorkerSpecialty))
                 .Cast<WorkerSpecialty>()
                 .Select(s => GetSpecialtyInRussian(s))
                 .ToList();
-
             yPos += 35;
 
             Controls.Add(new Label { Text = "Разряд:", Location = new Point(10, yPos), Size = new Size(100, 20) });
-            Controls.Add(txtQualification = new TextBox { Location = new Point(120, yPos), Width = 100 }); yPos += 35;
+            Controls.Add(txtQualification = new TextBox { Location = new Point(120, yPos), Width = 100 });
+            yPos += 35;
 
             Controls.Add(new Label { Text = "Дата приёма:", Location = new Point(10, yPos), Size = new Size(100, 20) });
-            Controls.Add(dtpHireDate = new DateTimePicker { Location = new Point(120, yPos), Width = 150, Value = DateTime.Now }); yPos += 35;
+            Controls.Add(dtpHireDate = new DateTimePicker { Location = new Point(120, yPos), Width = 150, Value = DateTime.Now });
+            yPos += 35;
 
-            Controls.Add(chkSafetyCert = new CheckBox { Text = "Есть допуск по безопасности", Location = new Point(120, yPos), AutoSize = true }); yPos += 45;
+            Controls.Add(chkSafetyCert = new CheckBox { Text = "Есть допуск по безопасности", Location = new Point(120, yPos), AutoSize = true });
+            yPos += 45;
 
             var btnSave = new Button { Text = "Сохранить", Location = new Point(120, yPos), Size = new Size(100, 30) };
             var btnCancel = new Button { Text = "Отмена", Location = new Point(240, yPos), Size = new Size(100, 30) };
@@ -711,11 +734,7 @@ namespace ConstructionManagementSystem.Forms
         private void FillFieldsForEdit()
         {
             txtFullName.Text = editingWorker.FullName;
-
-            // ✅ Устанавливаем выбранное значение через русское название,
-            // так как DataSource теперь содержит строки, а не enum.
             cmbSpecialty.SelectedItem = GetSpecialtyInRussian(editingWorker.Specialty);
-
             txtQualification.Text = editingWorker.QualificationLevel ?? "";
             dtpHireDate.Value = editingWorker.HireDate ?? DateTime.Now;
             chkSafetyCert.Checked = editingWorker.HasSafetyCertification;
@@ -723,13 +742,25 @@ namespace ConstructionManagementSystem.Forms
 
         private void BtnSave_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtFullName.Text)) { MessageBox.Show("Введите ФИО рабочего!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+            if (string.IsNullOrWhiteSpace(txtFullName.Text))
+            {
+                MessageBox.Show("Введите ФИО рабочего!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
             var specialty = GetSpecialtyFromRussian(cmbSpecialty.SelectedItem?.ToString());
 
             if (editingWorker == null)
             {
-                repository.AddWorker(new Worker { FullName = txtFullName.Text.Trim(), Specialty = specialty, QualificationLevel = txtQualification.Text.Trim(), HireDate = dtpHireDate.Value, HasSafetyCertification = chkSafetyCert.Checked, BrigadeId = 0 });
+                repository.AddWorker(new Worker
+                {
+                    FullName = txtFullName.Text.Trim(),
+                    Specialty = specialty,
+                    QualificationLevel = txtQualification.Text.Trim(),
+                    HireDate = dtpHireDate.Value,
+                    HasSafetyCertification = chkSafetyCert.Checked,
+                    BrigadeId = 0
+                });
             }
             else
             {
@@ -740,6 +771,7 @@ namespace ConstructionManagementSystem.Forms
                 editingWorker.HasSafetyCertification = chkSafetyCert.Checked;
                 repository.UpdateWorker(editingWorker);
             }
+
             MessageBox.Show("Рабочий успешно сохранён!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
             DialogResult = DialogResult.OK; Close();
         }

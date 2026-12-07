@@ -7,6 +7,7 @@ using ConstructionManagementSystem.Models;
 
 namespace ConstructionManagementSystem.Forms
 {
+    // Вкладка управления участками
     public class SitesManagementForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -139,7 +140,7 @@ namespace ConstructionManagementSystem.Forms
                 FillWeight = 1
             });
 
-            // ✅ ДОБАВЛЕНА КОЛОНКА "АДРЕС"
+            // Колонка адреса участка
             sitesGrid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "Address",
@@ -177,7 +178,7 @@ namespace ConstructionManagementSystem.Forms
             {
                 s.Id,
                 s.Name,
-                // ✅ ПОЛУЧАЕМ АДРЕС ИЗ МОДЕЛИ
+                // Адрес берется из модели участка
                 Address = s.Address ?? "-",
                 DepartmentName = repository.GetDepartment(s.DepartmentId)?.Name ?? "Неизвестно",
                 ManagerName = repository.GetEmployee(s.SiteManagerId)?.FullName ?? "Не назначен",
@@ -278,13 +279,13 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
-    // Форма добавления/редактирования участка
+    // Форма добавления и редактирования участка
     public class AddSiteForm : Form
     {
         private readonly IConstructionRepository repository;
         private readonly Site editingSite;
         private TextBox txtName;
-        private TextBox txtStreet; // ← Поле для ввода улицы
+        private TextBox txtStreet;
         private ComboBox cmbDepartment;
         private ComboBox cmbManager;
 
@@ -313,7 +314,6 @@ namespace ConstructionManagementSystem.Forms
 
             int yPos = 20;
 
-            // Название
             var lblName = new Label
             {
                 Text = "* Название:",
@@ -327,7 +327,6 @@ namespace ConstructionManagementSystem.Forms
             };
             yPos += 35;
 
-            // ✅ ПОЛЕ УЛИЦЫ
             var lblStreet = new Label
             {
                 Text = "* Улица:",
@@ -341,7 +340,6 @@ namespace ConstructionManagementSystem.Forms
             };
             yPos += 35;
 
-            // Управление
             var lblDepartment = new Label
             {
                 Text = "* Управление:",
@@ -359,7 +357,6 @@ namespace ConstructionManagementSystem.Forms
             cmbDepartment.ValueMember = "Id";
             yPos += 35;
 
-            // Начальник
             var lblManager = new Label
             {
                 Text = "Начальник:",
@@ -376,7 +373,6 @@ namespace ConstructionManagementSystem.Forms
             LoadManagers();
             yPos += 35;
 
-            // Кнопки
             var btnSave = new Button
             {
                 Text = "Сохранить",
@@ -409,7 +405,7 @@ namespace ConstructionManagementSystem.Forms
                 .Where(e => e.Position == Position.SiteManager)
                 .ToList();
 
-            // Исключаем начальников, занятых на ДРУГИХ участках (кроме текущего при редактировании)
+            // Исключаются начальники, занятые на других участках
             var assignedManagerIds = repository.GetSites()
                 .Where(s => s.SiteManagerId != 0 && s.Id != (editingSite?.Id ?? 0))
                 .Select(s => s.SiteManagerId)
@@ -418,7 +414,7 @@ namespace ConstructionManagementSystem.Forms
             var availableManagers = allManagers.Where(m => !assignedManagerIds.Contains(m.Id)).ToList();
 
             var items = new System.Collections.Generic.List<Employee>();
-            items.Add(new Employee { Id = 0, FullName = "-" }); // Опция "Не назначен"
+            items.Add(new Employee { Id = 0, FullName = "-" });
             items.AddRange(availableManagers);
 
             cmbManager.DataSource = items;
@@ -430,7 +426,7 @@ namespace ConstructionManagementSystem.Forms
         {
             txtName.Text = editingSite.Name;
 
-            // ✅ ИЗВЛЕЧЕНИЕ УЛИЦЫ ИЗ ПОЛНОГО АДРЕСА
+            // Улица извлекается из полного адреса
             if (!string.IsNullOrEmpty(editingSite.Address) && editingSite.Address.StartsWith("г. Русский, ул. "))
             {
                 txtStreet.Text = editingSite.Address.Substring("г. Русский, ул. ".Length);
@@ -445,7 +441,7 @@ namespace ConstructionManagementSystem.Forms
                 cmbDepartment.SelectedValue = editingSite.DepartmentId;
             }
 
-            // ✅ УСТАНОВКА НАЧАЛЬНИКА (с проверкой наличия в списке)
+            // Установка начальника с проверкой его наличия в списке
             if (editingSite.SiteManagerId > 0)
             {
                 var manager = repository.GetEmployee(editingSite.SiteManagerId);
@@ -454,7 +450,6 @@ namespace ConstructionManagementSystem.Forms
                     var items = cmbManager.DataSource as System.Collections.Generic.List<Employee>;
                     if (items != null && !items.Any(e => e.Id == manager.Id))
                     {
-                        // Если текущий начальник был исключен из списка (редкий случай гонки данных), добавляем его обратно
                         items.Add(manager);
                         cmbManager.DataSource = null;
                         cmbManager.DataSource = items;
@@ -479,14 +474,12 @@ namespace ConstructionManagementSystem.Forms
             string inputName = txtName.Text.Trim();
             string street = txtStreet.Text.Trim();
 
-            // Проверка названия
             if (string.IsNullOrWhiteSpace(inputName) || inputName.Length < 3)
             {
                 MessageBox.Show("Название участка должно содержать не менее 3 символов!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
-            // ✅ ПРОВЕРКА УЛИЦЫ (минимум 2 символа)
             if (string.IsNullOrWhiteSpace(street) || street.Length < 2)
             {
                 MessageBox.Show("Название улицы должно содержать не менее 2 символов!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -507,7 +500,7 @@ namespace ConstructionManagementSystem.Forms
 
             int siteManagerId = (int)cmbManager.SelectedValue;
 
-            // ✅ ФОРМИРОВАНИЕ ПОЛНОГО АДРЕСА
+            // Формирование полного адреса из города и улицы
             string fullAddress = $"г. Русский, ул. {street}";
 
             if (editingSite == null)
@@ -515,7 +508,7 @@ namespace ConstructionManagementSystem.Forms
                 var site = new Site
                 {
                     Name = inputName,
-                    Address = fullAddress, // ← Сохраняем полный адрес
+                    Address = fullAddress,
                     DepartmentId = (int)cmbDepartment.SelectedValue,
                     SiteManagerId = siteManagerId
                 };
@@ -524,7 +517,7 @@ namespace ConstructionManagementSystem.Forms
             else
             {
                 editingSite.Name = inputName;
-                editingSite.Address = fullAddress; // ← Обновляем полный адрес
+                editingSite.Address = fullAddress;
                 editingSite.DepartmentId = (int)cmbDepartment.SelectedValue;
                 editingSite.SiteManagerId = siteManagerId;
                 repository.UpdateSite(editingSite);
@@ -648,6 +641,7 @@ namespace ConstructionManagementSystem.Forms
 
             objectsGrid.DataSource = objects;
         }
+
         private string GetObjectTypeInRussian(ObjectType type)
         {
             switch (type)
@@ -660,6 +654,7 @@ namespace ConstructionManagementSystem.Forms
                 default: return type.ToString();
             }
         }
+
         private void AddRowNumbers(DataGridView grid, string columnName = "RowNumber")
         {
             if (!grid.Columns.Contains(columnName))

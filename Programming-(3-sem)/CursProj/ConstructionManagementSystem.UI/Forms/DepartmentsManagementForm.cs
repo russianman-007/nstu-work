@@ -7,6 +7,7 @@ using ConstructionManagementSystem.Models;
 
 namespace ConstructionManagementSystem.Forms
 {
+    // Вкладка строительных управлений
     public class DepartmentsManagementForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -148,8 +149,7 @@ namespace ConstructionManagementSystem.Forms
                 d.Id,
                 d.Name,
                 d.Address,
-                // Если ID руководителя 0 или null, выведется "Не назначен"
-                HeadName = d.DepartmentHeadId > 0
+                HeadName = d.DepartmentHeadId > 0 // Если руководитель не назначен, выводится "Не назначен"
                     ? (repository.GetEmployee(d.DepartmentHeadId)?.FullName ?? "Не назначен")
                     : "Не назначен",
                 SitesCount = repository.GetSitesByDepartment(d.Id).Count,
@@ -249,7 +249,7 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
-    // Форма добавления/редактирования управления
+    // Форма добавления строительного управления
     public class AddDepartmentForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -348,14 +348,11 @@ namespace ConstructionManagementSystem.Forms
 
         private void LoadLeaders()
         {
-            // Получаем всех сотрудников с должностью "Руководитель"
             var allHeads = repository.GetEmployees()
                 .Where(e => e.Position == Position.DepartmentHead)
                 .ToList();
 
-            // ✅ ИСПРАВЛЕНИЕ: Исключаем руководителей, назначенных на ДРУГИЕ управления.
-            // Текущее редактируемое управление (editingDepartment) мы исключаем из фильтра,
-            // поэтому текущий руководитель останется в списке.
+            // Исключаются руководители, назначенные на другие управления
             var assignedHeadIds = repository.GetDepartments()
                 .Where(d => d.DepartmentHeadId != 0 && d.Id != (editingDepartment?.Id ?? 0))
                 .Select(d => d.DepartmentHeadId)
@@ -370,9 +367,6 @@ namespace ConstructionManagementSystem.Forms
             cmbHead.DataSource = items;
             cmbHead.DisplayMember = "FullName";
             cmbHead.ValueMember = "Id";
-
-            // ✅ Теперь можно спокойно устанавливать значение в FillFieldsForEdit,
-            // так как текущий руководитель гарантированно есть в списке items.
         }
 
         private void FillFieldsForEdit()
@@ -421,7 +415,7 @@ namespace ConstructionManagementSystem.Forms
             string inputName = txtName.Text.Trim();
             string street = txtStreet.Text.Trim();
 
-            // ✅ Обработка: делаем первую букву улицы заглавной
+            // Первая буква улицы приводится к заглавной
             if (!string.IsNullOrEmpty(street))
             {
                 street = char.ToUpper(street[0]) + (street.Length > 1 ? street.Substring(1).ToLower() : "");
@@ -452,6 +446,7 @@ namespace ConstructionManagementSystem.Forms
 
             string finalName = inputName;
 
+            // При создании нового управления добавляется префикс организационно-правовой формы
             if (editingDepartment == null)
             {
                 string[] prefixes = { "АО", "ОАО", "ООО" };
@@ -517,7 +512,7 @@ namespace ConstructionManagementSystem.Forms
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false,
                 RowHeadersVisible = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None,  // ← ИСПРАВЛЕНО
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None,
                 BackgroundColor = Color.White
             };
 
@@ -531,7 +526,7 @@ namespace ConstructionManagementSystem.Forms
         {
             sitesGrid.Columns.Clear();
 
-            // Колонка "№" - фиксированная ширина
+            // Колонка "№" имеет фиксированную ширину
             sitesGrid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "RowNumber",
@@ -539,7 +534,7 @@ namespace ConstructionManagementSystem.Forms
                 Width = 25,
                 ReadOnly = true,
                 SortMode = DataGridViewColumnSortMode.NotSortable,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.None,  // ← Не растягивать
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
                 DefaultCellStyle = new DataGridViewCellStyle
                 {
                     Alignment = DataGridViewContentAlignment.MiddleLeft,
@@ -548,30 +543,30 @@ namespace ConstructionManagementSystem.Forms
                 }
             });
 
-            // Остальные колонки - заполняют пространство
+            // Остальные колонки заполняют доступное пространство
             sitesGrid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 HeaderText = "Название",
                 DataPropertyName = "Name",
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill  // ← Заполнять
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
             });
             sitesGrid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 HeaderText = "Начальник",
                 DataPropertyName = "ManagerName",
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill  // ← Заполнять
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
             });
             sitesGrid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 HeaderText = "Количество объектов",
                 DataPropertyName = "ObjectsCount",
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill  // ← Заполнять
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
             });
             sitesGrid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 HeaderText = "Количество бригад",
                 DataPropertyName = "BrigadesCount",
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill  // ← Заполнять
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
             });
         }
 

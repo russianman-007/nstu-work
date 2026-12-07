@@ -8,6 +8,7 @@ using ConstructionManagementSystem.Models;
 
 namespace ConstructionManagementSystem.Forms
 {
+    // Вкладка техники
     public class EquipmentManagementForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -51,14 +52,14 @@ namespace ConstructionManagementSystem.Forms
             contextMenuStrip.Items.Add("Редактировать", null, ContextMenu_Edit_Click);
             contextMenuStrip.Items.Add("Назначить на объект", null, ContextMenu_Assign_Click);
 
-            // ✅ НОВЫЙ пункт: Освободить технику
+            // Пункт освобождения техники отображается только для техники, назначенной на объект
             var freeMenuItem = new ToolStripMenuItem("Освободить технику", null, ContextMenu_FreeEquipment_Click);
             freeMenuItem.Name = "FreeMenuItem";
             contextMenuStrip.Items.Add(freeMenuItem);
 
             contextMenuStrip.Items.Add(new ToolStripSeparator());
 
-            // ✅ Пункт неисправности
+            // Пункт неисправности меняет текст в зависимости от текущего состояния
             var brokenMenuItem = new ToolStripMenuItem("Объявить о неисправности", null, ContextMenu_ToggleBroken_Click);
             brokenMenuItem.Name = "BrokenMenuItem";
             contextMenuStrip.Items.Add(brokenMenuItem);
@@ -66,7 +67,7 @@ namespace ConstructionManagementSystem.Forms
             contextMenuStrip.Items.Add(new ToolStripSeparator());
             contextMenuStrip.Items.Add("Удалить", null, ContextMenu_Delete_Click);
 
-            // ✅ ОБНОВЛЯЕМ пункты при открытии меню
+            // Обновление пунктов меню при открытии
             contextMenuStrip.Opening += ContextMenuStrip_Opening;
 
             equipmentGrid.ContextMenuStrip = contextMenuStrip;
@@ -136,20 +137,19 @@ namespace ConstructionManagementSystem.Forms
             this.Controls.Add(mainPanel);
         }
 
-        // ✅ ОБНОВЛЕНИЕ пунктов меню при открытии
+        // Обновление пунктов меню при открытии
         private void ContextMenuStrip_Opening(object? sender, CancelEventArgs e)
         {
             var equipment = GetSelectedEquipment();
 
-            // ✅ Обновляем пункт "Освободить технику"
+            // Пункт "Освободить технику" показывается только для техники, назначенной на объект
             var freeMenuItem = contextMenuStrip.Items.Find("FreeMenuItem", false).FirstOrDefault() as ToolStripMenuItem;
             if (freeMenuItem != null)
             {
-                // Показываем только если техника назначена на объект
                 freeMenuItem.Visible = equipment?.CurrentObjectId != null && equipment.CurrentObjectId != 0;
             }
 
-            // ✅ Обновляем пункт неисправности
+            // Текст пункта неисправности меняется в зависимости от текущего состояния
             var brokenMenuItem = contextMenuStrip.Items.Find("BrokenMenuItem", false).FirstOrDefault() as ToolStripMenuItem;
             if (brokenMenuItem != null && equipment != null)
             {
@@ -266,20 +266,17 @@ namespace ConstructionManagementSystem.Forms
             equipmentGrid.DataSource = equipment;
         }
 
+        // Статус вычисляется динамически на основе признаков неисправности и назначения на объект
         private string GetCalculatedStatus(Equipment e)
         {
             if (e.IsBroken)
                 return "Неисправна";
-
             if (e.CurrentObjectId == 0 || e.AssignedDate == null)
                 return "Свободна";
-
             var now = DateTime.Today;
             var assignedDate = e.AssignedDate.Value.Date;
-
             if (now >= assignedDate)
                 return "В работе";
-
             return "Свободна";
         }
 
@@ -317,12 +314,10 @@ namespace ConstructionManagementSystem.Forms
         {
             if (!grid.Columns.Contains(columnName))
                 return;
-
             for (int i = 0; i < grid.Rows.Count; i++)
             {
                 if (grid.Rows[i].IsNewRow)
                     continue;
-
                 if (grid.Rows[i].Cells[columnName] != null)
                 {
                     grid.Rows[i].Cells[columnName].Value = (i + 1).ToString();
@@ -364,12 +359,11 @@ namespace ConstructionManagementSystem.Forms
             if (form.ShowDialog() == DialogResult.OK) LoadEquipment();
         }
 
-        // ✅ НОВЫЙ МЕТОД: Освободить технику
+        // Освобождение техники от объекта
         private void ContextMenu_FreeEquipment_Click(object? sender, EventArgs e)
         {
             int equipmentId = GetSelectedEquipmentId();
             if (equipmentId < 0) return;
-
             var equipment = repository.GetEquipment(equipmentId);
             if (equipment == null) return;
 
@@ -379,12 +373,9 @@ namespace ConstructionManagementSystem.Forms
             if (MessageBox.Show($"Освободить технику \"{equipmentName}\" от объекта \"{objectName}\"?", "Подтверждение",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
-                // ✅ Сбрасываем привязку к объекту
                 equipment.CurrentObjectId = 0;
                 equipment.AssignedDate = null;
-                // ✅ Статус пересчитывается автоматически
                 equipment.Status = GetCalculatedStatus(equipment);
-
                 repository.UpdateEquipment(equipment);
                 LoadEquipment();
                 MessageBox.Show("Техника освобождена.", "Готово", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -395,7 +386,6 @@ namespace ConstructionManagementSystem.Forms
         {
             int equipmentId = GetSelectedEquipmentId();
             if (equipmentId < 0) return;
-
             var equipment = repository.GetEquipment(equipmentId);
             if (equipment == null) return;
 
@@ -442,7 +432,7 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
-    // Форма добавления/редактирования техники (БЕЗ периода)
+    // Форма добавления техники
     public class AddEquipmentForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -550,14 +540,12 @@ namespace ConstructionManagementSystem.Forms
             bool nameEmpty = string.IsNullOrWhiteSpace(txtName.Text);
             bool departmentEmpty = cmbDepartment.SelectedValue == null;
 
-            // Общее сообщение выводится только когда не заполнено ни одно обязательное поле
             if (nameEmpty && departmentEmpty)
             {
                 MessageBox.Show("Заполните обязательные поля!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
-            // Если заполнено частично, указываем конкретное незаполненное поле
             if (nameEmpty)
             {
                 MessageBox.Show("Введите название техники!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -565,7 +553,6 @@ namespace ConstructionManagementSystem.Forms
                 return;
             }
 
-            // Проверка длины названия техники: минимум 3 символа
             if (txtName.Text.Trim().Length < 3)
             {
                 MessageBox.Show("Название техники должно содержать не менее 3 символов!", "Ошибка",
@@ -582,6 +569,7 @@ namespace ConstructionManagementSystem.Forms
             }
 
             string inventoryNumber = $"INV-{DateTime.Now.Year}-{new Random().Next(1000, 9999)}";
+
             if (editingEquipment == null)
             {
                 repository.AddEquipment(new Equipment
@@ -601,12 +589,13 @@ namespace ConstructionManagementSystem.Forms
                 editingEquipment.DepartmentId = (int)cmbDepartment.SelectedValue;
                 repository.UpdateEquipment(editingEquipment);
             }
+
             MessageBox.Show("Техника успешно сохранена!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
             DialogResult = DialogResult.OK; Close();
         }
     }
 
-    // Форма назначения техники на объект (С периодом)
+    // Форма назначения техники на объект
     public class AssignEquipmentForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -653,7 +642,6 @@ namespace ConstructionManagementSystem.Forms
                 Size = new Size(LABEL_WIDTH, 23),
                 TextAlign = ContentAlignment.MiddleLeft
             };
-
             var lblFrom = new Label
             {
                 Text = "с",
@@ -661,7 +649,6 @@ namespace ConstructionManagementSystem.Forms
                 Size = new Size(20, 23),
                 TextAlign = ContentAlignment.MiddleLeft
             };
-
             dtpStartDate = new DateTimePicker
             {
                 Location = new Point(FIELD_X + 25, yPos),
@@ -669,7 +656,6 @@ namespace ConstructionManagementSystem.Forms
                 Format = DateTimePickerFormat.Short,
                 Value = DateTime.Now
             };
-
             var lblTo = new Label
             {
                 Text = "по",
@@ -677,7 +663,6 @@ namespace ConstructionManagementSystem.Forms
                 Size = new Size(25, 23),
                 TextAlign = ContentAlignment.MiddleCenter
             };
-
             dtpEndDate = new DateTimePicker
             {
                 Location = new Point(FIELD_X + 170, yPos),
@@ -685,7 +670,6 @@ namespace ConstructionManagementSystem.Forms
                 Format = DateTimePickerFormat.Short,
                 Value = DateTime.Now.AddMonths(1)
             };
-
             Controls.Add(lblPeriod); Controls.Add(lblFrom); Controls.Add(dtpStartDate);
             Controls.Add(lblTo); Controls.Add(dtpEndDate);
             yPos += ROW_HEIGHT + 10;
@@ -713,6 +697,7 @@ namespace ConstructionManagementSystem.Forms
                 equipment.Status = "В работе";
                 repository.UpdateEquipment(equipment);
             }
+
             MessageBox.Show("Техника назначена на объект!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
             DialogResult = DialogResult.OK; Close();
         }

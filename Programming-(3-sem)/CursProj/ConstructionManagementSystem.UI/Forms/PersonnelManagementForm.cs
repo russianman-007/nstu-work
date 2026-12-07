@@ -8,6 +8,7 @@ using ConstructionManagementSystem.Models;
 
 namespace ConstructionManagementSystem.Forms
 {
+    // Вкладка управления персоналом
     public class PersonnelManagementForm : Form
     {
         private readonly IConstructionRepository repository;
@@ -388,14 +389,14 @@ namespace ConstructionManagementSystem.Forms
         }
     }
 
-    // Форма добавления/редактирования сотрудника/рабочего
+    // Форма добавления и редактирования сотрудника или рабочего
     public class AddEmployeeForm : Form
     {
         private readonly IConstructionRepository repository;
         private readonly Employee editingEmployee;
         private readonly Worker editingWorker;
         private TextBox txtFullName;
-        private MaskedTextBox txtPhone;  // ✅ ИЗМЕНЕНО: MaskedTextBox вместо TextBox
+        private MaskedTextBox txtPhone;
         private TextBox txtEmail;
         private ComboBox cmbPosition;
         private TextBox txtExperience;
@@ -439,10 +440,7 @@ namespace ConstructionManagementSystem.Forms
             Controls.Add(cmbPosition = new ComboBox { Location = new Point(FIELD_X, yPos), Width = FIELD_WIDTH, DropDownStyle = ComboBoxStyle.DropDownList });
             yPos += ROW_HEIGHT;
 
-            // ✅ Заполняем ComboBox только теми значениями, которые относятся к типу редактируемой записи.
-            // Если редактируется рабочий — только специальности рабочих.
-            // Если редактируется ИТР — только должности ИТР.
-            // Если создаётся новая запись — оба списка (пользователь сам выберет тип).
+            // Фильтрация списка должностей в зависимости от типа записи
             if (editingWorker != null)
             {
                 var specialties = Enum.GetValues(typeof(WorkerSpecialty)).Cast<WorkerSpecialty>();
@@ -512,14 +510,13 @@ namespace ConstructionManagementSystem.Forms
             bool positionEmpty = cmbPosition.SelectedIndex < 0;
             bool phoneEmpty = !txtPhone.MaskCompleted;
 
-            // Общее сообщение выводится только когда не заполнено ни одно обязательное поле
+            // Проверка заполненности обязательных полей
             if (nameEmpty && positionEmpty && phoneEmpty)
             {
                 MessageBox.Show("Заполните обязательные поля!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
-            // Если заполнено частично, указываем конкретное незаполненное поле
             if (nameEmpty)
             {
                 MessageBox.Show("Введите ФИО сотрудника!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -527,14 +524,13 @@ namespace ConstructionManagementSystem.Forms
                 return;
             }
 
-            // Проверка ФИО: минимум два слова, в каждом минимум два символа.
-            // Разделителем слов служит пробел, поэтому при двух словах требуется минимум один пробел
+            // Валидация формата ФИО
             string[] nameParts = txtFullName.Text.Trim()
                 .Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
             if (nameParts.Length < 2)
             {
-                MessageBox.Show("ФИО должно содержать минимум 2 слова, разделённых пробелом (например: Иванов Иван)!",
+                MessageBox.Show("ФИО должно содержать минимум 2 слова, разделенных пробелом (например: Иванов Иван)!",
                     "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtFullName.Focus();
                 return;
@@ -558,7 +554,6 @@ namespace ConstructionManagementSystem.Forms
                 return;
             }
 
-            // Проверка: телефон обязателен
             if (string.IsNullOrWhiteSpace(txtPhone.Text) || txtPhone.MaskCompleted == false)
             {
                 MessageBox.Show("Введите корректный номер телефона в формате: +7 (XXX) XXX-XX-XX", "Ошибка",
@@ -567,7 +562,7 @@ namespace ConstructionManagementSystem.Forms
                 return;
             }
 
-            // Проверка: Email (если заполнен)
+            // Валидация формата электронной почты
             if (!string.IsNullOrWhiteSpace(txtEmail.Text))
             {
                 if (!txtEmail.Text.Contains("@"))
