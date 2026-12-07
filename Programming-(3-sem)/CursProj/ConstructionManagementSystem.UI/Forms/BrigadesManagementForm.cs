@@ -282,11 +282,10 @@ namespace ConstructionManagementSystem.Forms
             Controls.Add(cmbLeader = new ComboBox { Location = new Point(120, yPos), Width = 280, DropDownStyle = ComboBoxStyle.DropDownList });
             yPos += 35;
 
-            // В список бригадиров включаются прорабы, мастера и начальники участков
+            // В список бригадиров включаются прорабы и мастера
             var leaders = repository.GetEmployees().Where(e =>
                 e.Position == Position.Foreman ||
-                e.Position == Position.Master ||
-                e.Position == Position.SiteManager
+                e.Position == Position.Master
             ).ToList();
             cmbLeader.DataSource = leaders;
             cmbLeader.DisplayMember = "FullName";

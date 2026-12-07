@@ -474,6 +474,12 @@ namespace ConstructionManagementSystem.Forms
             string inputName = txtName.Text.Trim();
             string street = txtStreet.Text.Trim();
 
+            // Первая буква улицы приводится к заглавной
+            if (!string.IsNullOrEmpty(street))
+            {
+                street = char.ToUpper(street[0]) + (street.Length > 1 ? street.Substring(1).ToLower() : "");
+            }
+
             if (string.IsNullOrWhiteSpace(inputName) || inputName.Length < 3)
             {
                 MessageBox.Show("Название участка должно содержать не менее 3 символов!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -500,7 +506,6 @@ namespace ConstructionManagementSystem.Forms
 
             int siteManagerId = (int)cmbManager.SelectedValue;
 
-            // Формирование полного адреса из города и улицы
             string fullAddress = $"г. Русский, ул. {street}";
 
             if (editingSite == null)

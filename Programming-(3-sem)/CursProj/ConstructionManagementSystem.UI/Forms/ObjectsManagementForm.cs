@@ -617,12 +617,12 @@ namespace ConstructionManagementSystem.Forms
             });
         }
 
-        // Первая буква названия объекта приводится к заглавной
+        // Первая буква названия приводится к заглавной, остальные сохраняются так, как были введены
         private void TxtName_Leave(object sender, EventArgs e)
         {
             if (!string.IsNullOrWhiteSpace(txtName.Text))
             {
-                txtName.Text = char.ToUpper(txtName.Text[0]) + txtName.Text.Substring(1).ToLower();
+                txtName.Text = char.ToUpper(txtName.Text[0]) + txtName.Text.Substring(1);
                 txtName.SelectionStart = txtName.Text.Length;
             }
         }
