@@ -1,6 +1,5 @@
 ﻿namespace ConstructionManagementSystem.Models
 {
-    // Типы объектов
     public enum ObjectType
     {
         ResidentialBuilding,
@@ -10,7 +9,6 @@
         Road
     }
 
-    // Должности ИТР
     public enum Position
     {
         Engineer,
@@ -22,7 +20,6 @@
         DepartmentHead
     }
 
-    // Специальности рабочих
     public enum WorkerSpecialty
     {
         Mason,
@@ -34,7 +31,6 @@
         Mechanic
     }
 
-    // Типы техники
     public enum EquipmentType
     {
         Crane,
@@ -46,7 +42,6 @@
         ConcreteMixer
     }
 
-    // Типы работ
     public enum WorkType
     {
         Foundation,
@@ -57,7 +52,6 @@
         Roadwork
     }
 
-    // Статус выполнения работ
     public enum WorkStatus
     {
         Planned,

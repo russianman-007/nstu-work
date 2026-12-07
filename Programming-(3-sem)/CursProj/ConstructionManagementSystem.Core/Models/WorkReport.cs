@@ -9,6 +9,6 @@
         public string? Description { get; set; }
         public decimal? AdditionalCosts { get; set; }
         public string? Issues { get; set; }
-        public int ReportedBy { get; set; }           // Кто составил отчет
+        public int ReportedBy { get; set; }
     }
 }

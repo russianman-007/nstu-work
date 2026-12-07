@@ -10,7 +10,6 @@
         public int BrigadeId { get; set; }
         public int? SiteId { get; set; }
 
-        // Специфические атрибуты рабочих
         public string? QualificationLevel { get; set; }
         public DateTime? HireDate { get; set; }
         public bool HasSafetyCertification { get; set; }

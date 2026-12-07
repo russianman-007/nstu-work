@@ -9,7 +9,7 @@
         public int DepartmentId { get; set; }
         public int CurrentObjectId { get; set; }
         public DateTime? AssignedDate { get; set; }
-        public string? Status { get; set; }          // В работе, на ремонте, свободна
+        public string? Status { get; set; }
         public bool IsBroken { get; set; }
     }
 }
