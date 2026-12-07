@@ -34,6 +34,7 @@ namespace ConstructionManagementSystem.Repositories
 
         public string GetDataDirectory()
         {
+            // Каталог данных создается автоматически при первом запуске
             var baseDir = AppDomain.CurrentDomain.BaseDirectory;
             var dataDir = Path.Combine(baseDir, "Data");
             if (!Directory.Exists(dataDir))
@@ -83,6 +84,7 @@ namespace ConstructionManagementSystem.Repositories
                 workReports = LoadFromFile<List<WorkReport>>(Path.Combine(dataDir, "workreports.json")) ?? new List<WorkReport>();
                 customers = LoadFromFile<List<Customer>>(Path.Combine(dataDir, "customers.json")) ?? new List<Customer>();
 
+                // При полностью пустом хранилище создается набор тестовых данных
                 bool databaseEmpty = !departments.Any() && !employees.Any() && !workers.Any()
                                   && !sites.Any() && !objects.Any() && !brigades.Any()
                                   && !equipment.Any() && !workSchedules.Any() && !estimates.Any();
@@ -118,9 +120,7 @@ namespace ConstructionManagementSystem.Repositories
 
         private void InitializeSampleData()
         {
-            // ========================================
-            // 1. СОТРУДНИКИ (создаём первыми, чтобы получить ID для связей)
-            // ========================================
+            // Сотрудники создаются первыми, так как их идентификаторы используются в связях остальных сущностей
             var head = new Employee
             {
                 FullName = "Палкин Сергей Иванович",
@@ -191,7 +191,7 @@ namespace ConstructionManagementSystem.Repositories
             };
             AddEmployee(foreman);
 
-            // Рабочие (создаются через AddWorker, бригаду назначим после создания бригады)
+            // Рабочие создаются без привязки к бригаде, так как бригада на этом этапе еще не сформирована
             var concreteWorker = new Worker
             {
                 FullName = "Кузнецов Павел Андреевич",
@@ -220,9 +220,6 @@ namespace ConstructionManagementSystem.Repositories
             };
             AddWorker(driver);
 
-            // ========================================
-            // 2. ЗАКАЗЧИКИ
-            // ========================================
             if (!customers.Any(c => c.Name == "Городская администрация"))
                 AddCustomer(new Customer { Name = "Городская администрация" });
             if (!customers.Any(c => c.Name == "ГК 'Дом-Строй'"))
@@ -230,9 +227,6 @@ namespace ConstructionManagementSystem.Repositories
             if (!customers.Any(c => c.Name == "ПАО 'Транс-Инженеринг'"))
                 AddCustomer(new Customer { Name = "ПАО 'Транс-Инженеринг'" });
 
-            // ========================================
-            // 3. СТРОИТЕЛЬНОЕ УПРАВЛЕНИЕ (руководитель — head)
-            // ========================================
             var department = new ConstructionDepartment
             {
                 Name = "ООО \"Стандарт\"",
@@ -241,9 +235,6 @@ namespace ConstructionManagementSystem.Repositories
             };
             AddDepartment(department);
 
-            // ========================================
-            // 4. УЧАСТОК (привязан к управлению, начальник — siteManager)
-            // ========================================
             var site = new Site
             {
                 Name = "Территория дома №23",
@@ -253,13 +244,10 @@ namespace ConstructionManagementSystem.Repositories
             };
             AddSite(site);
 
-            // Обновляем SiteId у начальника участка (связь двусторонняя)
+            // Связь начальника участка с участком двусторонняя, поэтому SiteId обновляется после создания участка
             siteManager.SiteId = site.Id;
             UpdateEmployee(siteManager);
 
-            // ========================================
-            // 5. ОБЪЕКТ (на участке, с заказчиком)
-            // ========================================
             var customer = customers.FirstOrDefault(c => c.Name == "ГК 'Дом-Строй'");
             var obj = new ConstructionObject
             {
@@ -276,9 +264,6 @@ namespace ConstructionManagementSystem.Repositories
             };
             AddObject(obj);
 
-            // ========================================
-            // 6. БРИГАДА (прораб во главе, привязана к объекту)
-            // ========================================
             var brigade = new Brigade
             {
                 Name = "Бетонщики",
@@ -288,9 +273,6 @@ namespace ConstructionManagementSystem.Repositories
             };
             AddBrigade(brigade);
 
-            // ========================================
-            // 7. РАБОЧИЕ В БРИГАДЕ (привязываем к бригаде)
-            // ========================================
             concreteWorker.BrigadeId = brigade.Id;
             concreteWorker.SiteId = site.Id;
             UpdateWorker(concreteWorker);
@@ -299,9 +281,6 @@ namespace ConstructionManagementSystem.Repositories
             driver.SiteId = site.Id;
             UpdateWorker(driver);
 
-            // ========================================
-            // 8. ТЕХНИКА (бетономешалка, в управлении, на объекте)
-            // ========================================
             var equipment = new Equipment
             {
                 Name = "КамАЗ-58149",
@@ -315,9 +294,6 @@ namespace ConstructionManagementSystem.Repositories
             };
             AddEquipment(equipment);
 
-            // ========================================
-            // 9. ГРАФИК РАБОТ (связан с бетоном, бригада, объект)
-            // ========================================
             var schedule = new WorkSchedule
             {
                 ObjectId = obj.Id,
@@ -332,9 +308,6 @@ namespace ConstructionManagementSystem.Repositories
             };
             AddWorkSchedule(schedule);
 
-            // ========================================
-            // 10. СМЕТА (связана с бетоном, для объекта)
-            // ========================================
             var estimate = new Estimate
             {
                 ObjectId = obj.Id,
@@ -349,19 +322,18 @@ namespace ConstructionManagementSystem.Repositories
             SaveData();
         }
 
-        // ✅ МЕТОД ДЛЯ ОЧИСТКИ СУЩЕСТВУЮЩИХ ДУБЛИКАТОВ (запустить один раз)
+        // Очистка дубликатов заказчиков, которые могли накопиться при повторных инициализациях
         public void RemoveDuplicateCustomers()
         {
             var uniqueCustomers = customers
-                .GroupBy(c => c.Name)  // Группируем по имени
-                .Select(g => g.First())  // Берём первого из каждой группы
+                .GroupBy(c => c.Name)
+                .Select(g => g.First())
                 .ToList();
 
             customers = uniqueCustomers;
-            SaveData();  // Сохраняем очищенный список
+            SaveData();
         }
 
-        // Department methods
         public void AddDepartment(ConstructionDepartment department)
         {
             department.Id = departments.Count > 0 ? departments.Max(d => d.Id) + 1 : 1;
@@ -386,6 +358,7 @@ namespace ConstructionManagementSystem.Repositories
 
         public void DeleteDepartment(int departmentId)
         {
+            // Каскадное удаление, где вместе с управлением удаляются его участки и все связанные с ними данные
             var department = departments.FirstOrDefault(d => d.Id == departmentId);
             if (department != null)
             {
@@ -399,7 +372,6 @@ namespace ConstructionManagementSystem.Repositories
             }
         }
 
-        // Site methods
         public void AddSite(Site site)
         {
             site.Id = sites.Count > 0 ? sites.Max(s => s.Id) + 1 : 1;
@@ -425,6 +397,7 @@ namespace ConstructionManagementSystem.Repositories
 
         public void DeleteSite(int siteId)
         {
+            // Каскадное удаление, где вместе с участком удаляются объекты и связанные с ними графики, сметы и отчеты
             var site = sites.FirstOrDefault(s => s.Id == siteId);
             if (site != null)
             {
@@ -438,7 +411,6 @@ namespace ConstructionManagementSystem.Repositories
             }
         }
 
-        // Object methods
         public void AddObject(ConstructionObject obj)
         {
             obj.Id = objects.Count > 0 ? objects.Max(o => o.Id) + 1 : 1;
@@ -448,11 +420,14 @@ namespace ConstructionManagementSystem.Repositories
 
         public List<ConstructionObject> GetObjects() => objects;
         public List<ConstructionObject> GetObjectsBySite(int siteId) => objects.Where(o => o.SiteId == siteId).ToList();
+
         public List<ConstructionObject> GetObjectsByDepartment(int departmentId)
         {
+            // Объекты связаны с участками, поэтому поиск по управлению выполняется через его участки
             var deptSites = sites.Where(s => s.DepartmentId == departmentId).Select(s => s.Id);
             return objects.Where(o => deptSites.Contains(o.SiteId)).ToList();
         }
+
         public ConstructionObject GetObject(int id) => objects.FirstOrDefault(o => o.Id == id);
 
         public void UpdateObject(ConstructionObject obj)
@@ -481,6 +456,7 @@ namespace ConstructionManagementSystem.Repositories
 
         public void DeleteObject(int objectId)
         {
+            // Каскадное удаление, где вместе с объектом удаляются его графики, сметы и отчеты о выполнении
             workSchedules.RemoveAll(ws => ws.ObjectId == objectId);
             estimates.RemoveAll(e => e.ObjectId == objectId);
             var objSchedules = workSchedules.Where(ws => ws.ObjectId == objectId).Select(ws => ws.Id);
@@ -489,7 +465,6 @@ namespace ConstructionManagementSystem.Repositories
             SaveData();
         }
 
-        // Employee methods
         public void AddEmployee(Employee employee)
         {
             employee.Id = employees.Count > 0 ? employees.Max(e => e.Id) + 1 : 1;
@@ -499,11 +474,14 @@ namespace ConstructionManagementSystem.Repositories
 
         public List<Employee> GetEmployees() => employees;
         public List<Employee> GetEmployeesBySite(int siteId) => employees.Where(e => e.SiteId == siteId).ToList();
+
         public List<Employee> GetEmployeesByDepartment(int departmentId)
         {
+            // В управление входят сотрудники его участков, а также сотрудники без привязки к участку
             var deptSites = sites.Where(s => s.DepartmentId == departmentId).Select(s => s.Id);
             return employees.Where(e => e.SiteId.HasValue && deptSites.Contains(e.SiteId.Value) || !e.SiteId.HasValue).ToList();
         }
+
         public Employee GetEmployee(int id) => employees.FirstOrDefault(e => e.Id == id);
 
         public void UpdateEmployee(Employee employee)
@@ -530,7 +508,6 @@ namespace ConstructionManagementSystem.Repositories
             SaveData();
         }
 
-        // Worker methods
         public void AddWorker(Worker worker)
         {
             worker.Id = workers.Count > 0 ? workers.Max(w => w.Id) + 1 : 1;
@@ -566,7 +543,6 @@ namespace ConstructionManagementSystem.Repositories
             SaveData();
         }
 
-        // Brigade methods
         public void AddBrigade(Brigade brigade)
         {
             brigade.Id = brigades.Count > 0 ? brigades.Max(b => b.Id) + 1 : 1;
@@ -593,6 +569,7 @@ namespace ConstructionManagementSystem.Repositories
 
         public void DeleteBrigade(int brigadeId)
         {
+            // Рабочие удаленной бригады освобождаются, но остаются в системе
             foreach (var worker in workers.Where(w => w.BrigadeId == brigadeId))
             {
                 worker.BrigadeId = 0;
@@ -601,7 +578,6 @@ namespace ConstructionManagementSystem.Repositories
             SaveData();
         }
 
-        // Equipment methods
         public void AddEquipment(Equipment equipmentItem)
         {
             equipmentItem.Id = equipment.Count > 0 ? equipment.Max(e => e.Id) + 1 : 1;
@@ -610,14 +586,8 @@ namespace ConstructionManagementSystem.Repositories
         }
 
         public List<Equipment> GetEquipment() => equipment;
-        public List<Equipment> GetEquipmentByDepartment(int departmentId)
-        {
-            return equipment.Where(e => e.DepartmentId == departmentId).ToList();
-        }
-        public List<Equipment> GetEquipmentByObject(int objectId)
-        {
-            return equipment.Where(e => e.CurrentObjectId == objectId).ToList();
-        }
+        public List<Equipment> GetEquipmentByDepartment(int departmentId) => equipment.Where(e => e.DepartmentId == departmentId).ToList();
+        public List<Equipment> GetEquipmentByObject(int objectId) => equipment.Where(e => e.CurrentObjectId == objectId).ToList();
         public Equipment GetEquipment(int id) => equipment.FirstOrDefault(e => e.Id == id);
 
         public void UpdateEquipment(Equipment equipmentItem)
@@ -642,7 +612,6 @@ namespace ConstructionManagementSystem.Repositories
             SaveData();
         }
 
-        // WorkSchedule methods
         public void AddWorkSchedule(WorkSchedule schedule)
         {
             schedule.Id = workSchedules.Count > 0 ? workSchedules.Max(ws => ws.Id) + 1 : 1;
@@ -676,12 +645,12 @@ namespace ConstructionManagementSystem.Repositories
 
         public void DeleteWorkSchedule(int scheduleId)
         {
+            // Вместе с графиком удаляются все связанные с ним отчеты о выполнении работ
             workSchedules.RemoveAll(ws => ws.Id == scheduleId);
             workReports.RemoveAll(wr => wr.WorkScheduleId == scheduleId);
             SaveData();
         }
 
-        // Estimate methods
         public void AddEstimate(Estimate estimate)
         {
             estimate.Id = estimates.Count > 0 ? estimates.Max(e => e.Id) + 1 : 1;
@@ -691,7 +660,10 @@ namespace ConstructionManagementSystem.Repositories
 
         public List<Estimate> GetEstimates() => estimates;
         public List<Estimate> GetEstimatesByObject(int objectId) => estimates.Where(e => e.ObjectId == objectId).ToList();
+
+        // Сметы, в которых фактическое количество материала превысило плановое
         public List<Estimate> GetEstimatesWithOverrun() => estimates.Where(e => e.ActualQuantity > e.PlannedQuantity).ToList();
+
         public Estimate GetEstimate(int id) => estimates.FirstOrDefault(e => e.Id == id);
 
         public void UpdateEstimate(Estimate estimate)
@@ -715,7 +687,6 @@ namespace ConstructionManagementSystem.Repositories
             SaveData();
         }
 
-        // WorkReport methods
         public void AddWorkReport(WorkReport report)
         {
             report.Id = workReports.Count > 0 ? workReports.Max(wr => wr.Id) + 1 : 1;
@@ -724,11 +695,14 @@ namespace ConstructionManagementSystem.Repositories
         }
 
         public List<WorkReport> GetWorkReports() => workReports;
+
         public List<WorkReport> GetWorkReportsByObject(int objectId)
         {
+            // Отчеты связаны с графиками работ, поэтому поиск по объекту выполняется через его графики
             var objSchedules = workSchedules.Where(ws => ws.ObjectId == objectId).Select(ws => ws.Id);
             return workReports.Where(wr => objSchedules.Contains(wr.WorkScheduleId)).ToList();
         }
+
         public List<WorkReport> GetWorkReportsByPeriod(DateTime from, DateTime to) => workReports.Where(wr => wr.ReportDate >= from && wr.ReportDate <= to).ToList();
         public WorkReport GetWorkReport(int id) => workReports.FirstOrDefault(wr => wr.Id == id);
 
@@ -754,7 +728,6 @@ namespace ConstructionManagementSystem.Repositories
             SaveData();
         }
 
-        // Customer methods
         public void AddCustomer(Customer customer)
         {
             customer.Id = customers.Count > 0 ? customers.Max(c => c.Id) + 1 : 1;
@@ -781,9 +754,9 @@ namespace ConstructionManagementSystem.Repositories
             SaveData();
         }
 
-        // Helper methods
         public List<ConstructionObject> GetObjectsByWorkTypeAndPeriod(WorkType workType, DateTime from, DateTime to)
         {
+            // Объекты ищутся через графики работ заданного вида в выбранном периоде
             var scheduleIds = workSchedules
                 .Where(ws => ws.WorkType == workType &&
                            ws.PlannedStartDate >= from &&
