@@ -1,24 +1,90 @@
 [
   {
     "id": 1,
-    "name": "\u041A\u0430\u043C\u0410\u0417-58149",
+    "name": "\u0411\u0435\u0442\u043E\u043D\u043E\u043C\u0435\u0448\u0430\u043B\u043A\u0430 Schwing",
     "type": 6,
-    "inventoryNumber": "INV-2026-4439",
+    "inventoryNumber": "INV-2026-1001",
     "departmentId": 1,
-    "currentObjectId": 0,
-    "assignedDate": null,
-    "status": "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u0430",
+    "currentObjectId": 1,
+    "assignedDate": "2026-09-01T00:00:00",
+    "status": "\u0412 \u0440\u0430\u0431\u043E\u0442\u0435",
     "isBroken": false
   },
   {
     "id": 2,
-    "name": "\u0413\u0430\u0437\u0435\u043B\u044C Next",
+    "name": "\u0413\u0440\u0443\u0437\u043E\u0432\u0438\u043A \u041A\u0430\u043C\u0410\u0417-65115",
     "type": 4,
-    "inventoryNumber": "INV-2026-8339",
-    "departmentId": 1,
-    "currentObjectId": 0,
-    "assignedDate": null,
+    "inventoryNumber": "INV-2026-1002",
+    "departmentId": 3,
+    "currentObjectId": 2,
+    "assignedDate": "2027-03-01T00:00:00",
     "status": "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u0430",
+    "isBroken": false
+  },
+  {
+    "id": 3,
+    "name": "\u0413\u0440\u0443\u0437\u043E\u0432\u0438\u043A \u0413\u0410\u0417\u0435\u043B\u044C Next",
+    "type": 4,
+    "inventoryNumber": "INV-2026-1003",
+    "departmentId": 1,
+    "currentObjectId": 3,
+    "assignedDate": "2026-06-01T00:00:00",
+    "status": "\u0412 \u0440\u0430\u0431\u043E\u0442\u0435",
+    "isBroken": false
+  },
+  {
+    "id": 4,
+    "name": "\u0413\u0440\u0443\u0437\u043E\u0432\u0438\u043A \u041C\u0410\u0417-5551",
+    "type": 4,
+    "inventoryNumber": "INV-2026-1004",
+    "departmentId": 2,
+    "currentObjectId": 4,
+    "assignedDate": "2027-04-01T00:00:00",
+    "status": "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u0430",
+    "isBroken": false
+  },
+  {
+    "id": 5,
+    "name": "\u042D\u043A\u0441\u043A\u0430\u0432\u0430\u0442\u043E\u0440 JCB-3CX",
+    "type": 1,
+    "inventoryNumber": "INV-2026-1005",
+    "departmentId": 4,
+    "currentObjectId": 5,
+    "assignedDate": "2026-01-01T00:00:00",
+    "status": "\u0412 \u0440\u0430\u0431\u043E\u0442\u0435",
+    "isBroken": false
+  },
+  {
+    "id": 6,
+    "name": "\u0413\u0440\u0443\u0437\u043E\u0432\u0438\u043A Iveco Eurocargo",
+    "type": 4,
+    "inventoryNumber": "INV-2026-1006",
+    "departmentId": 2,
+    "currentObjectId": 6,
+    "assignedDate": "2026-03-01T00:00:00",
+    "status": "\u0412 \u0440\u0430\u0431\u043E\u0442\u0435",
+    "isBroken": false
+  },
+  {
+    "id": 7,
+    "name": "\u0411\u0443\u043B\u044C\u0434\u043E\u0437\u0435\u0440 CAT D6",
+    "type": 2,
+    "inventoryNumber": "INV-2026-1007",
+    "departmentId": 4,
+    "currentObjectId": 7,
+    "assignedDate": "2026-04-01T00:00:00",
+    "status": "\u0412 \u0440\u0430\u0431\u043E\u0442\u0435",
+    "isBroken": false
+  },
+  {
+    "id": 8,
+    "name": "\u0421\u0430\u043C\u043E\u0441\u0432\u0430\u043B \u0411\u0435\u043B\u0410\u0417-7555",
+    "type": 5,
+    "inventoryNumber": "INV-2026-1008",
+    "departmentId": 5,
+    "currentObjectId": 8,
+    "assignedDate": "2026-08-01T00:00:00",
+    "status": "\u0412 \u0440\u0430\u0431\u043E\u0442\u0435",
     "isBroken": false
   }
 ]

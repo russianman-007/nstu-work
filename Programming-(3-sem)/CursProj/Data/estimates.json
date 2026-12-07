@@ -1,1 +1,90 @@
-[]
+[
+  {
+    "id": 1,
+    "objectId": 1,
+    "materialName": "\u041A\u0438\u0440\u043F\u0438\u0447 \u043A\u0435\u0440\u0430\u043C\u0438\u0447\u0435\u0441\u043A\u0438\u0439 \u041C150",
+    "unit": "\u0448\u0442",
+    "plannedQuantity": 50000,
+    "actualQuantity": 52500,
+    "unitPrice": 18.50,
+    "totalCost": 925000.00,
+    "actualCost": 971250.00
+  },
+  {
+    "id": 2,
+    "objectId": 2,
+    "materialName": "\u0411\u0435\u0442\u043E\u043D \u041C300",
+    "unit": "\u043C\u00B3",
+    "plannedQuantity": 200,
+    "actualQuantity": 215,
+    "unitPrice": 4215,
+    "totalCost": 843000,
+    "actualCost": 906225
+  },
+  {
+    "id": 3,
+    "objectId": 3,
+    "materialName": "\u0428\u0442\u0443\u043A\u0430\u0442\u0443\u0440\u043A\u0430 \u0433\u0438\u043F\u0441\u043E\u0432\u0430\u044F",
+    "unit": "\u043A\u0433",
+    "plannedQuantity": 5000,
+    "actualQuantity": 4800,
+    "unitPrice": 350,
+    "totalCost": 1750000,
+    "actualCost": 1680000
+  },
+  {
+    "id": 4,
+    "objectId": 4,
+    "materialName": "\u041A\u0430\u0431\u0435\u043B\u044C \u0412\u0412\u0413\u043D\u0433",
+    "unit": "\u043C",
+    "plannedQuantity": 2000,
+    "actualQuantity": 2100,
+    "unitPrice": 125,
+    "totalCost": 250000,
+    "actualCost": 262500
+  },
+  {
+    "id": 5,
+    "objectId": 5,
+    "materialName": "\u0410\u0440\u043C\u0430\u0442\u0443\u0440\u0430 \u0410500\u0421",
+    "unit": "\u0442",
+    "plannedQuantity": 80,
+    "actualQuantity": 85,
+    "unitPrice": 52000,
+    "totalCost": 4160000,
+    "actualCost": 4420000
+  },
+  {
+    "id": 6,
+    "objectId": 6,
+    "materialName": "\u0422\u0440\u0443\u0431\u044B \u041F\u0412\u0425",
+    "unit": "\u043C",
+    "plannedQuantity": 1500,
+    "actualQuantity": 1450,
+    "unitPrice": 280,
+    "totalCost": 420000,
+    "actualCost": 406000
+  },
+  {
+    "id": 7,
+    "objectId": 7,
+    "materialName": "\u0410\u0441\u0444\u0430\u043B\u044C\u0442\u043E\u0431\u0435\u0442\u043E\u043D",
+    "unit": "\u0442",
+    "plannedQuantity": 300,
+    "actualQuantity": 320,
+    "unitPrice": 3800,
+    "totalCost": 1140000,
+    "actualCost": 1216000
+  },
+  {
+    "id": 8,
+    "objectId": 8,
+    "materialName": "\u0429\u0435\u0431\u0435\u043D\u044C \u0433\u0440\u0430\u043D\u0438\u0442\u043D\u044B\u0439",
+    "unit": "\u0442",
+    "plannedQuantity": 500,
+    "actualQuantity": 490,
+    "unitPrice": 1200,
+    "totalCost": 600000,
+    "actualCost": 588000
+  }
+]
