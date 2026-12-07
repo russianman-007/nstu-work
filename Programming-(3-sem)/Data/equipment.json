@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "name": "\u041A\u0430\u043C\u0410\u0417-58149",
+    "type": 6,
+    "inventoryNumber": "INV-2026-4439",
+    "departmentId": 1,
+    "currentObjectId": 0,
+    "assignedDate": null,
+    "status": "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u0430",
+    "isBroken": false
+  },
+  {
+    "id": 2,
+    "name": "\u0413\u0430\u0437\u0435\u043B\u044C Next",
+    "type": 4,
+    "inventoryNumber": "INV-2026-8339",
+    "departmentId": 1,
+    "currentObjectId": 0,
+    "assignedDate": null,
+    "status": "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u0430",
+    "isBroken": false
+  }
+]
