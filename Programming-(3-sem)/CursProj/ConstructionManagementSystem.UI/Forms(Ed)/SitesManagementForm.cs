@@ -25,6 +25,11 @@ namespace ConstructionManagementSystem.Forms
             LoadSites();
         }
 
+        public void LoadData()
+        {
+            LoadSites();
+        }
+
         private void InitializeForm()
         {
             this.Text = "Управление участками";

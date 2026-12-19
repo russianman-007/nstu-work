@@ -11,6 +11,7 @@ namespace ConstructionManagementSystem.Forms
     {
         private IConstructionRepository repository;
         private TabControl mainTabControl;
+        private Dictionary<TabPage, Form> tabForms = new Dictionary<TabPage, Form>();
 
         public MainForm()
         {
@@ -63,6 +64,18 @@ namespace ConstructionManagementSystem.Forms
             SetupReportsTab(reportsTab);
 
             this.Controls.Add(mainTabControl);
+            mainTabControl.SelectedIndexChanged += (s, e) =>
+            {
+                var selectedTab = mainTabControl.SelectedTab;
+                if (selectedTab?.Controls.Count > 0 && selectedTab.Controls[0] is Form childForm)
+                {
+                    var loadMethod = childForm.GetType().GetMethod("LoadData",
+                        System.Reflection.BindingFlags.Instance |
+                        System.Reflection.BindingFlags.NonPublic |
+                        System.Reflection.BindingFlags.Public);
+                    loadMethod?.Invoke(childForm, null);
+                }
+            };
             this.ResumeLayout(false);
         }
 
@@ -75,6 +88,7 @@ namespace ConstructionManagementSystem.Forms
                 FormBorderStyle = FormBorderStyle.None,
                 Dock = DockStyle.Fill
             };
+            tabForms[tabPage] = departmentsForm;
             tabPage.Controls.Clear();
             tabPage.Controls.Add(departmentsForm);
             departmentsForm.Show();
@@ -89,6 +103,7 @@ namespace ConstructionManagementSystem.Forms
                 FormBorderStyle = FormBorderStyle.None,
                 Dock = DockStyle.Fill
             };
+            tabForms[tabPage] = sitesForm;
             tabPage.Controls.Clear();
             tabPage.Controls.Add(sitesForm);
             sitesForm.Show();
@@ -103,6 +118,7 @@ namespace ConstructionManagementSystem.Forms
                 FormBorderStyle = FormBorderStyle.None,
                 Dock = DockStyle.Fill
             };
+            tabForms[tabPage] = objectsForm;
             tabPage.Controls.Clear();
             tabPage.Controls.Add(objectsForm);
             objectsForm.Show();
@@ -117,6 +133,7 @@ namespace ConstructionManagementSystem.Forms
                 FormBorderStyle = FormBorderStyle.None,
                 Dock = DockStyle.Fill
             };
+            tabForms[tabPage] = personnelForm;
             tabPage.Controls.Clear();
             tabPage.Controls.Add(personnelForm);
             personnelForm.Show();
@@ -131,6 +148,7 @@ namespace ConstructionManagementSystem.Forms
                 FormBorderStyle = FormBorderStyle.None,
                 Dock = DockStyle.Fill
             };
+            tabForms[tabPage] = brigadesForm;
             tabPage.Controls.Clear();
             tabPage.Controls.Add(brigadesForm);
             brigadesForm.Show();
@@ -145,6 +163,7 @@ namespace ConstructionManagementSystem.Forms
                 FormBorderStyle = FormBorderStyle.None,
                 Dock = DockStyle.Fill
             };
+            tabForms[tabPage] = equipmentForm;
             tabPage.Controls.Clear();
             tabPage.Controls.Add(equipmentForm);
             equipmentForm.Show();
@@ -159,6 +178,7 @@ namespace ConstructionManagementSystem.Forms
                 FormBorderStyle = FormBorderStyle.None,
                 Dock = DockStyle.Fill
             };
+            tabForms[tabPage] = schedulesForm;
             tabPage.Controls.Clear();
             tabPage.Controls.Add(schedulesForm);
             schedulesForm.Show();
@@ -173,6 +193,7 @@ namespace ConstructionManagementSystem.Forms
                 FormBorderStyle = FormBorderStyle.None,
                 Dock = DockStyle.Fill
             };
+            tabForms[tabPage] = estimatesForm;
             tabPage.Controls.Clear();
             tabPage.Controls.Add(estimatesForm);
             estimatesForm.Show();
@@ -187,6 +208,7 @@ namespace ConstructionManagementSystem.Forms
                 FormBorderStyle = FormBorderStyle.None,
                 Dock = DockStyle.Fill
             };
+            tabForms[tabPage] = reportsForm;
             tabPage.Controls.Clear();
             tabPage.Controls.Add(reportsForm);
             reportsForm.Show();

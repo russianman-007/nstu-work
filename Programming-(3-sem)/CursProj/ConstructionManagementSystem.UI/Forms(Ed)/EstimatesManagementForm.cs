@@ -26,6 +26,11 @@ namespace ConstructionManagementSystem.Forms
             LoadEstimates();
         }
 
+        public void LoadData()
+        {
+            LoadEstimates();
+        }
+
         private void InitializeForm()
         {
             this.Text = "Управление сметами";

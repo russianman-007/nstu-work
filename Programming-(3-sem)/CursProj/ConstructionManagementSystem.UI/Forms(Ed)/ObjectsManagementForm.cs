@@ -31,6 +31,11 @@ namespace ConstructionManagementSystem.Forms
             LoadObjects();
         }
 
+        public void LoadData()
+        {
+            LoadObjects();
+        }
+
         private void InitializeForm()
         {
             this.Text = "Управление объектами";

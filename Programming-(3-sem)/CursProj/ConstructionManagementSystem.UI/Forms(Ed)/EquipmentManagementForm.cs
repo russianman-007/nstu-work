@@ -27,6 +27,11 @@ namespace ConstructionManagementSystem.Forms
             LoadEquipment();
         }
 
+        public void LoadData()
+        {
+            LoadEquipment();
+        }
+
         private void InitializeForm()
         {
             this.Text = "Управление техникой";

@@ -24,6 +24,11 @@ namespace ConstructionManagementSystem.Forms
             LoadBrigades();
         }
 
+        public void LoadData()
+        {
+            LoadBrigades();
+        }
+
         private void InitializeForm()
         {
             this.Text = "Управление бригадами";

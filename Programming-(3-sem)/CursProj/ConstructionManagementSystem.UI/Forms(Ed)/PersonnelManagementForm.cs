@@ -27,6 +27,11 @@ namespace ConstructionManagementSystem.Forms
             LoadPersonnel();
         }
 
+        public void LoadData()
+        {
+            LoadPersonnel();
+        }
+
         private void InitializeForm()
         {
             this.Text = "Управление персоналом";

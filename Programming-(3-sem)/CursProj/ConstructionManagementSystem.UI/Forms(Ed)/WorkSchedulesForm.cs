@@ -28,6 +28,11 @@ namespace ConstructionManagementSystem.Forms
             LoadSchedules();
         }
 
+        public void LoadData()
+        {
+            LoadSchedules();
+        }
+
         private void InitializeForm()
         {
             this.Text = "Графики работ";
