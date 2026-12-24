@@ -361,22 +361,24 @@ namespace ConstructionManagementSystem.Forms
         {
             txtName.Text = editingBrigade.Name;
 
-            var leaders = cmbLeader.DataSource as List<Employee>;
+            var leaders = cmbLeader.DataSource as System.Collections.Generic.List<Employee>;
             if (leaders != null)
             {
                 int idx = leaders.FindIndex(l => l.Id == editingBrigade.LeaderId);
-                if (idx >= 0) cmbLeader.SelectedIndex = idx;
+                cmbLeader.SelectedIndex = idx;
             }
 
-            var objects = cmbObject.DataSource as List<ConstructionObject>;
+            var objects = cmbObject.DataSource as System.Collections.Generic.List<ConstructionObject>;
             if (objects != null)
             {
                 int idx = objects.FindIndex(o => o.Id == editingBrigade.CurrentObjectId);
-                if (idx >= 0) cmbObject.SelectedIndex = idx;
+                cmbObject.SelectedIndex = idx;
             }
 
             if (editingBrigade.CurrentWorkType.HasValue)
                 cmbWorkType.SelectedItem = GetWorkTypeInRussian(editingBrigade.CurrentWorkType.Value);
+            else
+                cmbWorkType.SelectedIndex = -1;
         }
 
         private void BtnSave_Click(object sender, EventArgs e)
