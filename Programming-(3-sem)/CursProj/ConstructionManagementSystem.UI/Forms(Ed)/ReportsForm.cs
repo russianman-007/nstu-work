@@ -61,12 +61,12 @@ namespace ConstructionManagementSystem.Forms
             };
             cmbReportType.Items.AddRange(new object[]
             {
-                "Загруженность участков",
-                "Задержки по графикам работ",
-                "Перерасход материалов",
-                "Использование техники",
-                "Финансовая отчетность",
-                "Работы по периоду"
+        "Загруженность участков",
+        "Задержки по графикам работ",
+        "Перерасход материалов",
+        "Использование техники",
+        "Финансовая отчетность",
+        "Работы по периоду"
             });
             cmbReportType.SelectedIndex = 0;
 
@@ -79,6 +79,7 @@ namespace ConstructionManagementSystem.Forms
                 Format = DateTimePickerFormat.Short,
                 Value = DateTime.Now.AddMonths(-1)
             };
+            dtpFromDate.ValueChanged += DtpFromDate_ValueChanged;
 
             var lblTo = new Label { Text = "по", Location = new Point(590, 14), AutoSize = true };
 
@@ -92,7 +93,7 @@ namespace ConstructionManagementSystem.Forms
 
             topPanel.Controls.AddRange(new Control[]
             {
-                btnGenerate, separator, cmbReportType, lblPeriod, dtpFromDate, lblTo, dtpToDate
+        btnGenerate, separator, cmbReportType, lblPeriod, dtpFromDate, lblTo, dtpToDate
             });
 
             reportGrid = new DataGridView
@@ -125,8 +126,24 @@ namespace ConstructionManagementSystem.Forms
             }
         }
 
+        private void DtpFromDate_ValueChanged(object sender, EventArgs e)
+        {
+            if (dtpToDate.Value < dtpFromDate.Value)
+            {
+                dtpToDate.Value = dtpFromDate.Value;
+            }
+        }
+
         private void BtnGenerate_Click(object sender, EventArgs e)
         {
+            if (dtpToDate.Value < dtpFromDate.Value)
+            {
+                MessageBox.Show("Дата окончания периода не может быть раньше даты начала!", "Ошибка",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                dtpToDate.Focus();
+                return;
+            }
+
             switch (cmbReportType.SelectedIndex)
             {
                 case 0: GenerateSiteLoadReport(); break;
