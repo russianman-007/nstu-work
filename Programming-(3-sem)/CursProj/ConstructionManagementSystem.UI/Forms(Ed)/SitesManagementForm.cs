@@ -331,10 +331,9 @@ namespace ConstructionManagementSystem.Forms
             repository = repo;
             editingSite = siteToEdit;
             InitializeForm();
-
             if (editingSite != null)
             {
-                FillFieldsForEdit();
+                Load += (s, e) => FillFieldsForEdit();
             }
         }
 
@@ -473,7 +472,12 @@ namespace ConstructionManagementSystem.Forms
 
             if (editingSite.DepartmentId > 0)
             {
-                cmbDepartment.SelectedValue = editingSite.DepartmentId;
+                var departments = cmbDepartment.DataSource as System.Collections.Generic.List<ConstructionDepartment>;
+                if (departments != null)
+                {
+                    int idx = departments.FindIndex(d => d.Id == editingSite.DepartmentId);
+                    if (idx >= 0) cmbDepartment.SelectedIndex = idx;
+                }
             }
 
             // Установка начальника с проверкой его наличия в списке
@@ -491,16 +495,32 @@ namespace ConstructionManagementSystem.Forms
                         cmbManager.DisplayMember = "FullName";
                         cmbManager.ValueMember = "Id";
                     }
-                    cmbManager.SelectedValue = manager.Id;
+
+                    var itemsAfter = cmbManager.DataSource as System.Collections.Generic.List<Employee>;
+                    if (itemsAfter != null)
+                    {
+                        int idx = itemsAfter.FindIndex(e => e.Id == manager.Id);
+                        if (idx >= 0) cmbManager.SelectedIndex = idx;
+                    }
                 }
                 else
                 {
-                    cmbManager.SelectedValue = 0;
+                    var items = cmbManager.DataSource as System.Collections.Generic.List<Employee>;
+                    if (items != null)
+                    {
+                        int idx = items.FindIndex(e => e.Id == 0);
+                        if (idx >= 0) cmbManager.SelectedIndex = idx;
+                    }
                 }
             }
             else
             {
-                cmbManager.SelectedValue = 0;
+                var items = cmbManager.DataSource as System.Collections.Generic.List<Employee>;
+                if (items != null)
+                {
+                    int idx = items.FindIndex(e => e.Id == 0);
+                    if (idx >= 0) cmbManager.SelectedIndex = idx;
+                }
             }
         }
 

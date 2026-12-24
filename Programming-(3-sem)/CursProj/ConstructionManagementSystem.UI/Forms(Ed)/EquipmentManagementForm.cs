@@ -488,7 +488,10 @@ namespace ConstructionManagementSystem.Forms
             repository = repo;
             editingEquipment = equipmentToEdit;
             InitializeForm();
-            if (editingEquipment != null) FillFieldsForEdit();
+            if (editingEquipment != null)
+            {
+                Load += (s, e) => FillFieldsForEdit();
+            }
         }
 
         private void InitializeForm()
@@ -536,8 +539,13 @@ namespace ConstructionManagementSystem.Forms
         {
             txtName.Text = editingEquipment.Name;
             cmbType.SelectedItem = GetEquipmentTypeInRussian(editingEquipment.Type);
-            var department = repository.GetDepartment(editingEquipment.DepartmentId);
-            if (department != null) cmbDepartment.SelectedValue = department.Id;
+
+            var departments = cmbDepartment.DataSource as List<ConstructionDepartment>;
+            if (departments != null)
+            {
+                int idx = departments.FindIndex(d => d.Id == editingEquipment.DepartmentId);
+                if (idx >= 0) cmbDepartment.SelectedIndex = idx;
+            }
         }
 
         private string GetEquipmentTypeInRussian(EquipmentType type)

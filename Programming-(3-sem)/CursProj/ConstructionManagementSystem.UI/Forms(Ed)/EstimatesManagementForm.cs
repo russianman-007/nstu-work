@@ -353,7 +353,10 @@ namespace ConstructionManagementSystem.Forms
             repository = repo;
             editingEstimate = estimateToEdit;
             InitializeForm();
-            if (editingEstimate != null) FillFieldsForEdit();
+            if (editingEstimate != null)
+            {
+                Load += (s, e) => FillFieldsForEdit();
+            }
         }
 
         private void InitializeForm()
@@ -431,7 +434,13 @@ namespace ConstructionManagementSystem.Forms
 
         private void FillFieldsForEdit()
         {
-            cmbObject.SelectedValue = editingEstimate.ObjectId;
+            var objects = cmbObject.DataSource as List<ConstructionObject>;
+            if (objects != null)
+            {
+                int idx = objects.FindIndex(o => o.Id == editingEstimate.ObjectId);
+                if (idx >= 0) cmbObject.SelectedIndex = idx;
+            }
+
             txtMaterialName.Text = editingEstimate.MaterialName;
             cmbUnit.Text = editingEstimate.Unit;
             txtPlannedQuantity.Text = editingEstimate.PlannedQuantity.ToString("F2");

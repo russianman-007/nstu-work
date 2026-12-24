@@ -485,7 +485,10 @@ namespace ConstructionManagementSystem.Forms
             repository = repo;
             editingObject = objToEdit;
             InitializeForm();
-            if (editingObject != null) FillFieldsForEdit();
+            if (editingObject != null)
+            {
+                Load += (s, e) => FillFieldsForEdit();
+            }
         }
 
         private void InitializeForm()
@@ -709,8 +712,13 @@ namespace ConstructionManagementSystem.Forms
                 cmbType.SelectedItem = selectedItem;
             }
 
-            cmbSite.SelectedValue = editingObject.SiteId;
-            cmbCustomer.SelectedValue = editingObject.CustomerId;
+            var sites = cmbSite.DataSource as List<Site>;
+            if (sites != null)
+                cmbSite.SelectedIndex = sites.FindIndex(s => s.Id == editingObject.SiteId);
+
+            var customers = cmbCustomer.DataSource as List<Customer>;
+            if (customers != null)
+                cmbCustomer.SelectedIndex = customers.FindIndex(c => c.Id == editingObject.CustomerId);
 
             txtBudget.Text = editingObject.Budget.ToString("F2", CultureInfo.InvariantCulture).Replace('.', ',') + " ₽";
 

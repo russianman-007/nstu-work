@@ -296,7 +296,10 @@ namespace ConstructionManagementSystem.Forms
             repository = repo;
             editingBrigade = brigadeToEdit;
             InitializeForm();
-            if (editingBrigade != null) FillFieldsForEdit();
+            if (editingBrigade != null)
+            {
+                Load += (s, e) => FillFieldsForEdit();
+            }
         }
 
         private void InitializeForm()
@@ -357,12 +360,23 @@ namespace ConstructionManagementSystem.Forms
         private void FillFieldsForEdit()
         {
             txtName.Text = editingBrigade.Name;
-            if (editingBrigade.LeaderId != 0 && cmbLeader.Items.Count > 0) cmbLeader.SelectedValue = editingBrigade.LeaderId;
-            else cmbLeader.SelectedIndex = -1;
-            if (editingBrigade.CurrentObjectId != 0 && cmbObject.Items.Count > 0) cmbObject.SelectedValue = editingBrigade.CurrentObjectId;
-            else cmbObject.SelectedIndex = -1;
-            if (editingBrigade.CurrentWorkType.HasValue) cmbWorkType.SelectedItem = GetWorkTypeInRussian(editingBrigade.CurrentWorkType.Value);
-            else cmbWorkType.SelectedIndex = -1;
+
+            var leaders = cmbLeader.DataSource as List<Employee>;
+            if (leaders != null)
+            {
+                int idx = leaders.FindIndex(l => l.Id == editingBrigade.LeaderId);
+                if (idx >= 0) cmbLeader.SelectedIndex = idx;
+            }
+
+            var objects = cmbObject.DataSource as List<ConstructionObject>;
+            if (objects != null)
+            {
+                int idx = objects.FindIndex(o => o.Id == editingBrigade.CurrentObjectId);
+                if (idx >= 0) cmbObject.SelectedIndex = idx;
+            }
+
+            if (editingBrigade.CurrentWorkType.HasValue)
+                cmbWorkType.SelectedItem = GetWorkTypeInRussian(editingBrigade.CurrentWorkType.Value);
         }
 
         private void BtnSave_Click(object sender, EventArgs e)

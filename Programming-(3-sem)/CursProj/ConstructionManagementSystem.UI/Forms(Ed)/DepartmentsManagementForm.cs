@@ -301,10 +301,9 @@ namespace ConstructionManagementSystem.Forms
             repository = repo;
             editingDepartment = departmentToEdit;
             InitializeForm();
-
             if (editingDepartment != null)
             {
-                FillFieldsForEdit();
+                Load += (s, e) => FillFieldsForEdit();
             }
         }
 
@@ -410,21 +409,19 @@ namespace ConstructionManagementSystem.Forms
 
             string fullAddress = editingDepartment.Address;
             if (fullAddress.StartsWith("г. Русский, ул. "))
-            {
                 txtStreet.Text = fullAddress.Substring("г. Русский, ул. ".Length);
-            }
             else
-            {
                 txtStreet.Text = fullAddress;
-            }
+
+            var items = cmbHead.DataSource as List<Employee>;
+            if (items == null) return;
 
             if (editingDepartment.DepartmentHeadId > 0)
             {
                 var head = repository.GetEmployee(editingDepartment.DepartmentHeadId);
                 if (head != null)
                 {
-                    var items = cmbHead.DataSource as System.Collections.Generic.List<Employee>;
-                    if (items != null && !items.Any(e => e.Id == head.Id))
+                    if (!items.Any(e => e.Id == head.Id))
                     {
                         items.Add(head);
                         cmbHead.DataSource = null;
@@ -432,16 +429,19 @@ namespace ConstructionManagementSystem.Forms
                         cmbHead.DisplayMember = "FullName";
                         cmbHead.ValueMember = "Id";
                     }
-                    cmbHead.SelectedValue = head.Id;
+                    int idx = items.FindIndex(e => e.Id == head.Id);
+                    if (idx >= 0) cmbHead.SelectedIndex = idx;
                 }
                 else
                 {
-                    cmbHead.SelectedValue = 0;
+                    int idx = items.FindIndex(e => e.Id == 0);
+                    if (idx >= 0) cmbHead.SelectedIndex = idx;
                 }
             }
             else
             {
-                cmbHead.SelectedValue = 0;
+                int idx = items.FindIndex(e => e.Id == 0);
+                if (idx >= 0) cmbHead.SelectedIndex = idx;
             }
         }
 
