@@ -119,7 +119,7 @@ namespace ConstructionManagementSystem.Forms
                 DropDownStyle = ComboBoxStyle.DropDownList
             };
             cmbFilterType.Items.Add("Все типы");
-            cmbFilterType.Items.Add("Инженерно-техннический персонал");
+            cmbFilterType.Items.Add("Инженерно-технический персонал");
             cmbFilterType.Items.Add("Рабочий");
             cmbFilterType.SelectedIndex = 0;
             cmbFilterType.SelectedIndexChanged += (s, e) => LoadPersonnel();
