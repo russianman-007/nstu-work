@@ -123,11 +123,11 @@ namespace ConstructionManagementSystem.Forms
                 DropDownStyle = ComboBoxStyle.DropDownList
             };
             cmbFilterWorkType.Items.Add("Все виды");
-            cmbFilterWorkType.Items.Add("Фундамент");
-            cmbFilterWorkType.Items.Add("Кладка");
-            cmbFilterWorkType.Items.Add("Сантехника");
-            cmbFilterWorkType.Items.Add("Электрика");
-            cmbFilterWorkType.Items.Add("Отделка");
+            cmbFilterWorkType.Items.Add("Фундаментные работы");
+            cmbFilterWorkType.Items.Add("Кирпичная кладка");
+            cmbFilterWorkType.Items.Add("Сантехнические работы");
+            cmbFilterWorkType.Items.Add("Электромонтажные работы");
+            cmbFilterWorkType.Items.Add("Отделочные работы");
             cmbFilterWorkType.Items.Add("Дорожные работы");
             cmbFilterWorkType.SelectedIndex = 0;
             cmbFilterWorkType.SelectedIndexChanged += (s, e) => LoadSchedules();
@@ -368,11 +368,11 @@ namespace ConstructionManagementSystem.Forms
         {
             switch (type)
             {
-                case WorkType.Foundation: return "Фундамент";
-                case WorkType.Brickwork: return "Кладка";
-                case WorkType.Plumbing: return "Сантехника";
-                case WorkType.Electrical: return "Электрика";
-                case WorkType.Finishing: return "Отделка";
+                case WorkType.Foundation: return "Фундаментные работы";
+                case WorkType.Brickwork: return "Кирпичная кладка";
+                case WorkType.Plumbing: return "Сантехнические работы";
+                case WorkType.Electrical: return "Электромонтажные работы";
+                case WorkType.Finishing: return "Отделочные работы";
                 case WorkType.Roadwork: return "Дорожные работы";
                 default: return type.ToString();
             }
@@ -382,11 +382,11 @@ namespace ConstructionManagementSystem.Forms
         {
             switch (russianName)
             {
-                case "Фундамент": return WorkType.Foundation;
-                case "Кладка": return WorkType.Brickwork;
-                case "Сантехника": return WorkType.Plumbing;
-                case "Электрика": return WorkType.Electrical;
-                case "Отделка": return WorkType.Finishing;
+                case "Фундаментные работы": return WorkType.Foundation;
+                case "Кирпичная кладка": return WorkType.Brickwork;
+                case "Сантехнические работы": return WorkType.Plumbing;
+                case "Электромонтажные работы": return WorkType.Electrical;
+                case "Отделочные работы": return WorkType.Finishing;
                 case "Дорожные работы": return WorkType.Roadwork;
                 default: return WorkType.Foundation;
             }
@@ -509,11 +509,11 @@ namespace ConstructionManagementSystem.Forms
 
             var lblWorkType = new Label { Text = "* Вид работ:", Location = new Point(10, yPos), Size = new Size(LABEL_WIDTH, 20) };
             cmbWorkType = new ComboBox { Location = new Point(FIELD_X, yPos), Width = FIELD_WIDTH, DropDownStyle = ComboBoxStyle.DropDownList };
-            cmbWorkType.Items.Add("Фундамент");
-            cmbWorkType.Items.Add("Кладка");
-            cmbWorkType.Items.Add("Сантехника");
-            cmbWorkType.Items.Add("Электрика");
-            cmbWorkType.Items.Add("Отделка");
+            cmbWorkType.Items.Add("Фундаментные работы");
+            cmbWorkType.Items.Add("Кирпичная кладка");
+            cmbWorkType.Items.Add("Сантехнические работы");
+            cmbWorkType.Items.Add("Электромонтажные работы");
+            cmbWorkType.Items.Add("Отделочные работы");
             cmbWorkType.Items.Add("Дорожные работы");
             cmbWorkType.SelectedIndex = 0;
             Controls.Add(lblWorkType); Controls.Add(cmbWorkType);
@@ -690,11 +690,11 @@ namespace ConstructionManagementSystem.Forms
         {
             switch (russianName)
             {
-                case "Фундамент": return WorkType.Foundation;
-                case "Кладка": return WorkType.Brickwork;
-                case "Сантехника": return WorkType.Plumbing;
-                case "Электрика": return WorkType.Electrical;
-                case "Отделка": return WorkType.Finishing;
+                case "Фундаментные работы": return WorkType.Foundation;
+                case "Кирпичная кладка": return WorkType.Brickwork;
+                case "Сантехнические работы": return WorkType.Plumbing;
+                case "Электромонтажные работы": return WorkType.Electrical;
+                case "Отделочные работы": return WorkType.Finishing;
                 case "Дорожные работы": return WorkType.Roadwork;
                 default: return WorkType.Foundation;
             }
@@ -704,11 +704,11 @@ namespace ConstructionManagementSystem.Forms
         {
             switch (type)
             {
-                case WorkType.Foundation: return "Фундамент";
-                case WorkType.Brickwork: return "Кладка";
-                case WorkType.Plumbing: return "Сантехника";
-                case WorkType.Electrical: return "Электрика";
-                case WorkType.Finishing: return "Отделка";
+                case WorkType.Foundation: return "Фундаментные работы";
+                case WorkType.Brickwork: return "Кирпичная кладка";
+                case WorkType.Plumbing: return "Сантехнические работы";
+                case WorkType.Electrical: return "Электромонтажные работы";
+                case WorkType.Finishing: return "Отделочные работы";
                 case WorkType.Roadwork: return "Дорожные работы";
                 default: return type.ToString();
             }
