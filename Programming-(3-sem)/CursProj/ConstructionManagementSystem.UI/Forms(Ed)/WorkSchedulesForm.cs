@@ -478,7 +478,14 @@ namespace ConstructionManagementSystem.Forms
             repository = repo;
             editingSchedule = scheduleToEdit;
             InitializeForm();
-            if (editingSchedule != null) FillFieldsForEdit();
+            if (editingSchedule != null)
+            {
+                Load += (s, e) => FillFieldsForEdit();
+            }
+            else
+            {
+                Load += (s, e) => cmbBrigade.SelectedIndex = -1;
+            }
         }
 
         private void InitializeForm()
@@ -539,6 +546,14 @@ namespace ConstructionManagementSystem.Forms
 
             chkActualStart.CheckedChanged += (s, e) => dtpActualStart.Enabled = chkActualStart.Checked;
             chkActualEnd.CheckedChanged += (s, e) => dtpActualEnd.Enabled = chkActualEnd.Checked;
+            dtpPlannedStart.ValueChanged += (s, e) =>
+            {
+                if (dtpPlannedEnd.Value < dtpPlannedStart.Value) dtpPlannedEnd.Value = dtpPlannedStart.Value;
+            };
+            dtpActualStart.ValueChanged += (s, e) =>
+            {
+                if (dtpActualEnd.Value < dtpActualStart.Value) dtpActualEnd.Value = dtpActualStart.Value;
+            };
 
             Controls.Add(lblActualPeriod); Controls.Add(lblActualFrom);
             Controls.Add(chkActualStart); Controls.Add(dtpActualStart);
@@ -553,12 +568,13 @@ namespace ConstructionManagementSystem.Forms
 
             SetDefaultValues();
         }
-
         public void SetPreselectedObject(int objectId)
         {
-            if (cmbObject.DataSource != null && cmbObject.Items.Count > 0)
+            var objects = cmbObject.DataSource as System.Collections.Generic.List<ConstructionObject>;
+            if (objects != null)
             {
-                cmbObject.SelectedValue = objectId;
+                int index = objects.FindIndex(o => o.Id == objectId);
+                if (index >= 0) cmbObject.SelectedIndex = index;
             }
         }
 
@@ -570,14 +586,28 @@ namespace ConstructionManagementSystem.Forms
             {
                 chkActualStart.Checked = false; dtpActualStart.Enabled = false; dtpActualStart.Value = DateTime.Today;
                 chkActualEnd.Checked = false; dtpActualEnd.Enabled = false; dtpActualEnd.Value = DateTime.Today.AddMonths(1);
+                cmbBrigade.SelectedIndex = -1;
             }
         }
 
         private void FillFieldsForEdit()
         {
-            cmbObject.SelectedValue = editingSchedule.ObjectId;
+            var objects = cmbObject.DataSource as System.Collections.Generic.List<ConstructionObject>;
+            if (objects != null)
+            {
+                int objectIndex = objects.FindIndex(o => o.Id == editingSchedule.ObjectId);
+                if (objectIndex >= 0) cmbObject.SelectedIndex = objectIndex;
+            }
+
             cmbWorkType.SelectedItem = GetWorkTypeInRussian(editingSchedule.WorkType);
-            cmbBrigade.SelectedValue = editingSchedule.BrigadeId;
+
+            var brigades = cmbBrigade.DataSource as System.Collections.Generic.List<Brigade>;
+            if (brigades != null)
+            {
+                int brigadeIndex = brigades.FindIndex(b => b.Id == editingSchedule.BrigadeId);
+                if (brigadeIndex >= 0) cmbBrigade.SelectedIndex = brigadeIndex;
+            }
+
             dtpPlannedStart.Value = editingSchedule.PlannedStartDate;
             dtpPlannedEnd.Value = editingSchedule.PlannedEndDate;
 
@@ -619,6 +649,23 @@ namespace ConstructionManagementSystem.Forms
             {
                 MessageBox.Show("Выберите бригаду!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 cmbBrigade.Focus();
+                return;
+            }
+
+            if (dtpPlannedEnd.Value.Date < dtpPlannedStart.Value.Date)
+            {
+                MessageBox.Show("Плановая дата окончания не может быть раньше плановой даты начала!", "Ошибка",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                dtpPlannedEnd.Focus();
+                return;
+            }
+
+            if (chkActualStart.Checked && chkActualEnd.Checked &&
+                dtpActualEnd.Value.Date < dtpActualStart.Value.Date)
+            {
+                MessageBox.Show("Фактическая дата окончания не может быть раньше фактической даты начала!", "Ошибка",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                dtpActualEnd.Focus();
                 return;
             }
 
